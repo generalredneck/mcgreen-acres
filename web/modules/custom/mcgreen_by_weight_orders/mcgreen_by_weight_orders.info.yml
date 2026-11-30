@@ -8,3 +8,4 @@ dependencies:
   - commerce:commerce_payment
   - commerce:commerce_price
   - commerce:commerce_product
+  - commerce_stripe:commerce_stripe

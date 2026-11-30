@@ -62,7 +62,9 @@ class OrderReceiptSubscriber implements EventSubscriberInterface {
     }
 
     if ($order_type->shouldSendReceipt()) {
-      $this->orderReceiptMail->send($order, $order->getEmail(), $order_type->getReceiptBcc());
+      // Queuing the email serializes the order, so hand the mailer a copy. See
+      // OrderPaidReceiptSubscriber.
+      $this->orderReceiptMail->send(clone $order, $order->getEmail(), $order_type->getReceiptBcc());
     }
   }
 

@@ -5,8 +5,23 @@
  * Contains hook implementations for the commerce_receipt_on_payment module.
  */
 
+use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for commerce_order.
+ */
+function commerce_receipt_on_payment_commerce_order_insert(OrderInterface $order) {
+  \Drupal::service('commerce_receipt_on_payment.order_paid_receipt_subscriber')->sendPendingReceipt($order);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for commerce_order.
+ */
+function commerce_receipt_on_payment_commerce_order_update(OrderInterface $order) {
+  \Drupal::service('commerce_receipt_on_payment.order_paid_receipt_subscriber')->sendPendingReceipt($order);
+}
 
 /**
  * Implements hook_form_FORM_ID_alter() for the order type form.

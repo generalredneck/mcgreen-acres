@@ -7,9 +7,19 @@
 
 use Drupal\commerce_product\Entity\ProductVariationInterface;
 use Drupal\mcgreen_by_weight_orders\ByWeightOrderCharger;
+use Drupal\mcgreen_by_weight_orders\Plugin\Commerce\PaymentGateway\OrderGatewayStripePaymentElement;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\Plugin\views\query\Sql;
 use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_commerce_payment_gateway_info_alter().
+ */
+function mcgreen_by_weight_orders_commerce_payment_gateway_info_alter(array &$definitions) {
+  if (isset($definitions['stripe_payment_element'])) {
+    $definitions['stripe_payment_element']['class'] = OrderGatewayStripePaymentElement::class;
+  }
+}
 
 /**
  * Implements hook_ENTITY_TYPE_presave() for commerce_product_variation.

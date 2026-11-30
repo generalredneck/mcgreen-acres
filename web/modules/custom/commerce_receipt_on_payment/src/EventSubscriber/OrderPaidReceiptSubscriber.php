@@ -3,6 +3,7 @@
 namespace Drupal\commerce_receipt_on_payment\EventSubscriber;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_order\Event\OrderEvent;
 use Drupal\commerce_order\Event\OrderEvents;
 use Drupal\commerce_order\Mail\OrderReceiptMailInterface;
@@ -19,6 +20,13 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * symfony_mailer_queue adjuster applied, so this send is queued rather than
  * blocking the request (e.g. a checkout gateway's onReturn()) that triggers
  * it. See the symfony_mailer.mailer_policy.commerce.order_receipt config.
+ *
+ * The paid event fires in the middle of the order's pre-save, and queuing the
+ * email serializes the order. Serializing an entity rebuilds its field objects,
+ * which discards a state transition that has not been saved yet: the order is
+ * stored in its new state without the transition ever running (no placed date,
+ * no subscription, no order number). So the receipt is only noted here and sent
+ * once the save has finished.
  */
 class OrderPaidReceiptSubscriber implements EventSubscriberInterface {
 
@@ -36,6 +44,13 @@ class OrderPaidReceiptSubscriber implements EventSubscriberInterface {
    */
   protected $orderReceiptMail;
 
+  /**
+   * The UUIDs of paid orders whose receipt is waiting for the save to finish.
+   *
+   * @var bool[]
+   */
+  protected $pending = [];
+
   public function __construct(EntityTypeManagerInterface $entity_type_manager, OrderReceiptMailInterface $order_receipt_mail) {
     $this->entityTypeManager = $entity_type_manager;
     $this->orderReceiptMail = $order_receipt_mail;
@@ -45,13 +60,13 @@ class OrderPaidReceiptSubscriber implements EventSubscriberInterface {
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    return [OrderEvents::ORDER_PAID => ['sendReceiptOnPaid', -100]];
+    return [OrderEvents::ORDER_PAID => ['queueReceiptOnPaid', -100]];
   }
 
   /**
-   * Sends an order receipt email when the order is fully paid.
+   * Notes that a receipt is due for an order that has just been fully paid.
    */
-  public function sendReceiptOnPaid(OrderEvent $event) {
+  public function queueReceiptOnPaid(OrderEvent $event) {
     $order = $event->getOrder();
     /** @var \Drupal\commerce_order\Entity\OrderTypeInterface $order_type */
     $order_type = $this->entityTypeManager->getStorage('commerce_order_type')->load($order->bundle());
@@ -60,22 +75,38 @@ class OrderPaidReceiptSubscriber implements EventSubscriberInterface {
       return;
     }
 
-    // Guard against the edge case where ORDER_PAID fires on an order that is
-    // still in draft state (e.g. admin recording a payment before the order is
-    // formally placed). In that situation order_number is not yet set, which
-    // would produce a broken subject like "Order # confirmed".
-    //
-    // The normal checkout paths are safe: on-site gateways place the order
-    // before capturing payment, and off-site gateways are handled by
-    // commerce_payment's OrderPaidSubscriber (priority 0) which places the
-    // order synchronously before our priority -100 listener runs.
-    if (empty($order->getOrderNumber())) {
-      // Mirror what OrderNumberSubscriber does when no number pattern exists:
-      // fall back to the order ID so token replacement produces a valid value.
+    // An admin can record a payment before the order is placed. Give such a
+    // draft a number now, mirroring what OrderNumberSubscriber does when no
+    // number pattern exists, so the receipt subject is not "Order # confirmed".
+    // An order that is being placed gets its number from the place transition.
+    if ($order->getState()->getId() === 'draft' && empty($order->getOrderNumber())) {
       $order->setOrderNumber($order->id());
     }
 
-    $this->orderReceiptMail->send($order, $order->getEmail(), $order_type->getReceiptBcc());
+    $this->pending[$order->uuid()] = TRUE;
+  }
+
+  /**
+   * Sends the receipt noted for an order, now that the order has been saved.
+   *
+   * @param \Drupal\commerce_order\Entity\OrderInterface $order
+   *   The saved order.
+   */
+  public function sendPendingReceipt(OrderInterface $order) {
+    if (empty($this->pending[$order->uuid()])) {
+      return;
+    }
+    unset($this->pending[$order->uuid()]);
+
+    /** @var \Drupal\commerce_order\Entity\OrderTypeInterface $order_type */
+    $order_type = $this->entityTypeManager->getStorage('commerce_order_type')->load($order->bundle());
+    // Hand the mailer a copy: other hooks still work with this order object,
+    // and serializing it would rebuild its fields.
+    $copy = clone $order;
+    if (empty($copy->getOrderNumber())) {
+      $copy->setOrderNumber($copy->id());
+    }
+    $this->orderReceiptMail->send($copy, $copy->getEmail(), $order_type->getReceiptBcc());
   }
 
 }
