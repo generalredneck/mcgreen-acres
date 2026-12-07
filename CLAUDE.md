@@ -99,7 +99,7 @@ Use that context's page for everything (the tool's own `page` can't be changed a
 | `custom_user_tokens` | Custom token provider for conditional user data output |
 | `juicer_capture` | Caches Juicer.io social feed markup |
 | `duplicate_modal_block` | Renders an existing block inside a Bootstrap modal |
-| `sales_chart` | Interactive daily/weekly/monthly revenue chart block for Commerce |
+| `sales_chart` | Revenue charts for Commerce reports: daily/weekly/monthly and day-of-week blocks on the sales report, plus a per-product sales-over-time line chart and an "Items to show" (top N) control on the Purchased Items report (also limits its CSV). `PurchasedItemSales` derives both from the view's own built query, so they follow its filters; variations are combined by product. Also provides the `sales_chart_report_date` Views filter (the "Order date (whole days)" field: end date included, either end may be blank), used by that view and the Sales report. Both views leave out canceled orders. All charts total the reports matched by the view's built query (`ReportQuery`), so never re-implement a view filter in a chart; the sales chart blocks are built directly in the preprocess hook with the view passed in (`SalesReportChartBlockBase`) |
 | `mcgreen_acres_quick_stock` | Permission-gated modal to quickly add/remove stock on a product variation, right from the product page |
 | `mcgreen_order_payment` | Lets staff prepare admin-created orders (e.g. custom invoices) for the customer to pay directly, bypassing the storefront cart |
 | `mcgreen_acres_newsletter_segments` | Simplenews recipient handler targeting subscribers by taxonomy tag (send-to/exclude) for per-issue segmentation |

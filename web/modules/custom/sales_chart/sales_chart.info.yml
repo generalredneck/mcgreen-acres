@@ -1,7 +1,9 @@
 name: 'Sales Chart'
 type: module
-description: 'Interactive daily/weekly/monthly revenue chart block for Commerce.'
+description: 'Revenue charts for the Commerce sales and purchased items reports.'
 core_version_requirement: ^11 || ^12
 package: Custom
 dependencies:
   - drupal:block
+  - drupal:views
+  - commerce_reports:commerce_reports

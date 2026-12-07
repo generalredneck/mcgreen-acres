@@ -2,8 +2,15 @@
 
 /**
  * @file
- * Sales chart module — provides an interactive revenue chart block.
+ * Sales chart module — revenue charts for the Commerce reports.
  */
+
+use Drupal\block\BlockInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\sales_chart\Plugin\Block\SalesReportChartBlockBase;
+use Drupal\sales_chart\PurchasedItemSales;
+use Drupal\sales_chart\Plugin\views\filter\ReportDateRange;
+use Drupal\views\ViewExecutable;
 
 /**
  * Implements hook_theme().
@@ -20,30 +27,88 @@ function sales_chart_theme(): array {
         'stats' => [],
       ],
     ],
+    'sales_chart_purchased_items' => [
+      'variables' => [
+        'heading' => '',
+        'date_range' => '',
+        'items' => [],
+        'unlinked' => NULL,
+        'currency' => '',
+      ],
+    ],
   ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for views_exposed_form.
+ *
+ * Leaves blank report date boxes blank, and adds the "Items to show" and
+ * "Chart period" controls to the Purchased Items report. Those two are not view
+ * filters: sales_chart reads them from the view's exposed input.
+ */
+function sales_chart_form_views_exposed_form_alter(array &$form, FormStateInterface $form_state): void {
+  $view = $form_state->get('view');
+  foreach ($view->filter as $filter) {
+    if ($filter instanceof ReportDateRange) {
+      $filter->showBlankEnds($form);
+    }
+  }
+
+  if ($view->id() !== PurchasedItemSales::VIEW_ID || $view->current_display !== 'page_1') {
+    return;
+  }
+
+  $top_options = ['' => t('All items')];
+  foreach (PurchasedItemSales::TOP_OPTIONS as $count) {
+    $top_options[$count] = t('Top @count', ['@count' => $count]);
+  }
+  $form['top'] = [
+    '#type' => 'select',
+    '#title' => t('Items to show'),
+    '#options' => $top_options,
+  ];
+  $form['period'] = [
+    '#type' => 'select',
+    '#title' => t('Chart period'),
+    '#options' => [
+      '' => t('Automatic'),
+      'day' => t('Daily'),
+      'week' => t('Weekly'),
+      'month' => t('Monthly'),
+    ],
+  ];
+}
+
+/**
+ * Implements hook_views_pre_execute().
+ */
+function sales_chart_views_pre_execute(ViewExecutable $view): void {
+  // The report page and its CSV download.
+  if ($view->id() === PurchasedItemSales::VIEW_ID && in_array($view->current_display, ['page_1', 'data_export_1'])) {
+    \Drupal::service('sales_chart.purchased_item_sales')->limitToTop($view);
+  }
 }
 
 /**
  * Implements hook_preprocess_views_view().
  *
- * Injects the sales chart block into the monthly display between the exposed
- * form and the results by prepending to attachment_before.
+ * Injects charts between the exposed form and the results of the sales and
+ * purchased items reports by prepending to attachment_before.
  */
 function sales_chart_preprocess_views_view(array &$variables): void {
+  if ($variables['id'] === PurchasedItemSales::VIEW_ID && $variables['display_id'] === 'page_1') {
+    $variables['attachment_before'] = [
+      'purchased_items_chart' => \Drupal::service('sales_chart.purchased_item_sales')->buildChart($variables['view']),
+      'existing' => $variables['attachment_before'],
+    ];
+  }
+
   if ($variables['id'] == 'sales_report' && in_array($variables['display_id'], ['monthly', 'daily', 'weekly'])) {
-    $block_view_builder = \Drupal::entityTypeManager()->getViewBuilder('block');
-    $block_storage = \Drupal::entityTypeManager()->getStorage('block');
-
-    $chart = NULL;
-    if ($block = $block_storage->load('claro_saleschart')) {
-      $chart = $block_view_builder->view($block);
-    }
-
+    $chart = _sales_chart_for_report('claro_saleschart', $variables['view']);
     // The day-of-week breakdown only makes sense next to the daily display.
-    $weekday_chart = NULL;
-    if ($variables['display_id'] === 'daily' && ($weekday_block = $block_storage->load('claro_saleschart_weekday'))) {
-      $weekday_chart = $block_view_builder->view($weekday_block);
-    }
+    $weekday_chart = $variables['display_id'] === 'daily'
+      ? _sales_chart_for_report('claro_saleschart_weekday', $variables['view'])
+      : [];
 
     // Prepend the chart(s) ahead of any existing attachment_before content.
     $variables['attachment_before'] = [
@@ -52,4 +117,21 @@ function sales_chart_preprocess_views_view(array &$variables): void {
       'existing'    => $variables['attachment_before'],
     ];
   }
+}
+
+/**
+ * Builds a chart block's content for the sales report view being shown.
+ *
+ * The block is built directly rather than through the block view builder, whose
+ * render cache knows nothing about the view's filters. The view's own render
+ * cache covers it.
+ */
+function _sales_chart_for_report(string $block_id, ViewExecutable $view): array {
+  $block = \Drupal::entityTypeManager()->getStorage('block')->load($block_id);
+  $plugin = $block instanceof BlockInterface ? $block->getPlugin() : NULL;
+  if (!$plugin instanceof SalesReportChartBlockBase) {
+    return [];
+  }
+  $plugin->setReportView($view);
+  return $plugin->build();
 }

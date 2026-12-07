@@ -1,0 +1,7 @@
+views.filter.sales_chart_report_date:
+  type: views.filter.date
+  label: 'Report date (whole days)'
+
+views.filter_value.sales_chart_report_date:
+  type: views.filter_value.date
+  label: 'Report date (whole days)'

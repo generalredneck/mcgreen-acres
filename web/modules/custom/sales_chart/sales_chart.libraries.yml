@@ -33,3 +33,16 @@ weekday_chart:
     - core/drupal
     - core/drupalSettings
     - core/once
+
+purchased_items_chart:
+  version: 1.x
+  js:
+    js/sales-chart-purchased-items.js: { weight: 0 }
+  css:
+    component:
+      css/sales-chart.css: {}
+  dependencies:
+    - sales_chart/chartjs
+    - core/drupal
+    - core/drupalSettings
+    - core/once
