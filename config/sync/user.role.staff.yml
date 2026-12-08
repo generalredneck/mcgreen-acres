@@ -44,6 +44,8 @@ dependencies:
     - file_delete
     - filter
     - help
+    - mcgreen_acres_quick_stock
+    - mcgreen_acres_store
     - media
     - media_bulk_upload
     - node
@@ -51,6 +53,7 @@ dependencies:
     - paragraphs_previewer
     - path
     - pathauto
+    - prlp
     - profile
     - redirect
     - scheduler
@@ -123,9 +126,11 @@ permissions:
   - 'administer commerce_store_type'
   - 'administer commerce_subscription'
   - 'administer commerce_subscription_type'
+  - 'administer farmstand availability'
   - 'administer media'
   - 'administer menu'
   - 'administer nodes'
+  - 'administer prlp settings'
   - 'administer profile'
   - 'administer profile types'
   - 'administer redirect settings'
@@ -298,6 +303,7 @@ permissions:
   - 'manage recurring_product_variation commerce_order_item'
   - 'manage recurring_standalone commerce_order_item'
   - 'manage subscription commerce_product_variation'
+  - 'quick edit product variation stock'
   - 'reassign commerce_order'
   - 'rebuild node access permissions'
   - 'revert all revisions'

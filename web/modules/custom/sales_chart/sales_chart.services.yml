@@ -1,0 +1,4 @@
+services:
+  sales_chart.purchased_item_sales:
+    class: Drupal\sales_chart\PurchasedItemSales
+    arguments: ['@database']

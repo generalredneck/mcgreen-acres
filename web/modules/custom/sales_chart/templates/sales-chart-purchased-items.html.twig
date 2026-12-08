@@ -1,0 +1,33 @@
+<div class="sales-chart-wrapper sales-chart-items">
+  <h2 class="sales-chart-items__heading">{{ heading }}</h2>
+  <div class="sales-chart-date-range">{{ date_range }}</div>
+  <div class="sales-chart-items__canvas-wrapper">
+    <canvas id="sales-chart-purchased-items" role="img" aria-label="{{ heading }}, {{ date_range }}"></canvas>
+  </div>
+  {% if unlinked %}
+    <p class="sales-chart-items__note">{{ 'Not charted: @currency @amount from items that are not linked to a product.'|t({'@currency': currency, '@amount': unlinked}) }}</p>
+  {% endif %}
+  <details class="sales-chart-items__details">
+    <summary>{{ 'First and last sale by item (@count)'|t({'@count': items|length}) }}</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'Item'|t }}</th>
+          <th>{{ 'Sales (@currency)'|t({'@currency': currency}) }}</th>
+          <th>{{ 'First sale'|t }}</th>
+          <th>{{ 'Last sale'|t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.title }}</td>
+            <td>{{ item.total }}</td>
+            <td>{{ item.first }}</td>
+            <td>{{ item.last }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</div>

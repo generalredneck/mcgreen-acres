@@ -3,7 +3,12 @@ langcode: en
 status: open
 dependencies:
   module:
+    - advanced_email_validation
+    - mcgreen_acres_newsletter_segments
+    - mcgreen_webform_network_check
+    - spamaway
     - webform_mailchimp
+    - webform_simplenews_handler
   enforced:
     module:
       - webform
@@ -25,11 +30,17 @@ elements: |-
     '#type': textfield
     '#required': true
     '#default_value': '[current-user:display-name]'
+    '#maxlength': 50
+    '#pattern': '^(?!.*(://|[Ww]{3}\.|[A-Za-z0-9]\.[A-Za-z]{2,}/)).*$'
+    '#pattern_error': 'Please enter your name only.'
   lname:
     '#title': 'Last Name'
     '#type': textfield
     '#required': true
     '#default_value': ''
+    '#maxlength': 50
+    '#pattern': '^(?!.*(://|[Ww]{3}\.|[A-Za-z0-9]\.[A-Za-z]{2,}/)).*$'
+    '#pattern_error': 'Please enter your name only.'
   email:
     '#title': 'Your Email'
     '#type': email
@@ -49,6 +60,14 @@ elements: |-
     '#type': ip_geo
     '#title': 'Submission Location'
     '#value': '[city], [region], [region_code]'
+  subscribe_newsletter:
+    '#type': checkbox
+    '#title': 'Keep me updated with news and offers.'
+    '#default_value': true
+  network_check:
+    '#type': value
+    '#title': 'Network check'
+    '#value': ''
   actions:
     '#type': webform_actions
     '#title': 'Submit button(s)'
@@ -242,9 +261,12 @@ handlers:
     handler_id: mailchimp
     label: MailChimp
     notes: ''
-    status: true
-    conditions: {  }
-    weight: 2
+    status: false
+    conditions:
+      enabled:
+        ':input[name="network_check"]':
+          '!value': hosting
+    weight: -49
     settings:
       list: e31f5f79c4
       email: email
@@ -260,7 +282,7 @@ handlers:
     notes: ''
     status: true
     conditions: {  }
-    weight: 3
+    weight: -48
     settings:
       states:
         - completed
@@ -291,4 +313,116 @@ handlers:
       langcode: ''
       parameters: {  }
       debug: false
+  advanced_email_webform_validator:
+    id: advanced_email_webform_validator_handler
+    handler_id: advanced_email_webform_validator
+    label: 'Advanced email webform validator'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -50
+    settings:
+      override_site_defaults: false
+      rules:
+        mx_lookup: false
+        disposable: false
+        free: false
+        banned: false
+      error_messages:
+        basic: ''
+        mx_lookup: ''
+        disposable: ''
+        free: ''
+        banned: ''
+      domain_lists:
+        disposable:
+          - ''
+        free:
+          - ''
+        banned:
+          - ''
+      emails:
+        '[webform_submission:values:email:html_email]': '[webform_submission:values:email:html_email]'
+  submission_newsletter:
+    id: submission_newsletter
+    handler_id: submission_newsletter
+    label: 'Submission Newsletter'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="subscribe_newsletter"]':
+          checked: true
+        ':input[name="network_check"]':
+          '!value': hosting
+    weight: 0
+    settings:
+      states:
+        completed: completed
+        draft: '0'
+        converted: '0'
+        updated: '0'
+      newsletters_lst:
+        mcgreen_acres_newsletter: mcgreen_acres_newsletter
+      token: default
+      action: subscribe
+      debug: false
+      field_mapping_source:
+        mail: email
+        field_first_name: fname
+        field_last_name: lname
+        field_location: submission_location
+        field_optin_ip: _other
+        field_phone: ''
+      field_mapping_value:
+        mail: ''
+        field_first_name: ''
+        field_last_name: ''
+        field_location: ''
+        field_optin_ip: '[webform_submission:ip-address]'
+        field_phone: ''
+  subscriber_tags:
+    id: subscriber_tags
+    handler_id: subscriber_tags
+    label: 'Subscriber Tags'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="subscribe_newsletter"]':
+          checked: true
+        ':input[name="network_check"]':
+          '!value': hosting
+    weight: 1
+    settings:
+      mail_source: email
+      tags: ContactUs
+  network_check:
+    id: network_check
+    handler_id: network_check
+    label: 'Network check'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -50
+    settings: {  }
+  spamaway:
+    id: spamaway_anti_spam_forms
+    handler_id: spamaway
+    label: SpamAway
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -10
+    settings:
+      spamaway_anti_spam_field_names: 'fname,lname'
+      spamaway_anti_spam_threshold_percentage: '80,80'
+      spamaway_anti_spam_allowed_count: 5
+      spamaway_anti_spam_logging: 1
+      spamaway_anti_spam_hash: sha256
+      spamaway_anti_spam_period: 0
+      spamaway_anti_spam_ip_period: 36000
+      spamaway_anti_spam_allowed_ip_count: 4
+      spamaway_query_limit: 200
+      spamaway_ip_check_enabled: true
 variants: {  }

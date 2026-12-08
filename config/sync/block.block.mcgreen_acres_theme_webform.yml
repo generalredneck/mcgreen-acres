@@ -3,9 +3,8 @@ langcode: en
 status: true
 dependencies:
   config:
-    - webform.webform.honey_newsletter
+    - webform.webform.egg_newsletter
   module:
-    - block_visibility_groups
     - system
     - webform
   theme:
@@ -13,7 +12,7 @@ dependencies:
 id: mcgreen_acres_theme_webform
 theme: mcgreen_acres_theme
 region: content
-weight: -7
+weight: -9
 provider: null
 plugin: webform_block
 settings:
@@ -21,19 +20,15 @@ settings:
   label: 'Subscribe Newsletter'
   label_display: '0'
   provider: webform
-  webform_id: honey_newsletter
+  webform_id: egg_newsletter
   default_data: ''
   redirect: false
   lazy: false
 visibility:
-  condition_group:
-    id: condition_group
-    negate: false
-    block_visibility_group: ''
   request_path:
     id: request_path
     negate: true
-    pages: "/user/*\r\n/cart\r\n/cart/*\r\n/checkout/*"
+    pages: "/user/*\r\n/cart\r\n/cart/*\r\n/checkout/*\r\n/admin/*\r\n/pigs\r\n/form/*"
   webform:
     id: webform
     negate: true

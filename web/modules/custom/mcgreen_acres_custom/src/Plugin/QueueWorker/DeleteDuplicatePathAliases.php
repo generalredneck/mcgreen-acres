@@ -1,6 +1,5 @@
 <?php
 
-// file: src/Plugin/QueueWorker/DeleteDuplicatePathAliases.php.
 namespace Drupal\mcgreen_acres_custom\Plugin\QueueWorker;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -27,8 +26,8 @@ class DeleteDuplicatePathAliases extends QueueWorkerBase implements ContainerFac
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    private LoggerChannelFactoryInterface $logger,
-    private EntityTypeManagerInterface $entityTypeManager,
+    protected LoggerChannelFactoryInterface $logger,
+    protected EntityTypeManagerInterface $entityTypeManager,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

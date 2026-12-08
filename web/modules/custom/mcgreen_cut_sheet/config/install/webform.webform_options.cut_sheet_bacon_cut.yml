@@ -1,0 +1,12 @@
+langcode: en
+status: true
+dependencies: {  }
+id: cut_sheet_bacon_cut
+label: 'Cut sheet: bacon cut'
+category: 'Cut sheet'
+likert: false
+options: |-
+  cured: Smoke and cure bacon
+  cured_peppered: Smoke and cure peppered bacon
+  grind: 'Grind the meat'
+  fresh: Fresh bacon

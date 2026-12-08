@@ -15,12 +15,21 @@
             "url": "https://packages.drupal.org/8",
             "exclude": [
                 "drupal/bootstrap_basic_image_gallery",
-                "drupal/commerce_timeslots"
+                "drupal/commerce_timeslots",
+                "drupal/visitors"
             ]
         },
         {
             "type": "vcs",
             "url": "https://git.drupalcode.org/issue/bootstrap_basic_image_gallery-3429041.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://git.drupalcode.org/issue/visitors-3589175.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://git.drupalcode.org/project/redirect_or_410.git"
         },
         {
             "type": "package",
@@ -61,38 +70,43 @@
     ],
     "require": {
         "composer/installers": "^1.0 || ^2.3",
-        "cweagans/composer-patches": "^1.7.3",
+        "cweagans/composer-patches": "^1.7.3 || ^2.0.0",
+        "dompdf/dompdf": ">=3.0.0",
         "drupal/admin_toolbar": "^3.4.2",
+        "drupal/advanced_email_validation": "^2.0",
         "drupal/antibot": "^2.0",
         "drupal/block_class": "^4.0",
         "drupal/block_visibility_groups": "^2.0.1",
         "drupal/bootstrap_basic_image_gallery": "dev-project-update-bot-only",
         "drupal/commerce_agree_terms": "^2.0",
         "drupal/commerce_better_product_variation_label": "^1.0@beta",
+        "drupal/commerce_cart_redirection": "^3.3",
         "drupal/commerce_checkout_link": "^1.4",
-        "drupal/commerce_checkout_order_fields": "^3.0",
         "drupal/commerce_custom_checkout_message": "^3.0",
         "drupal/commerce_email": "^1.7",
         "drupal/commerce_fee": "^1.1",
-        "drupal/commerce_invoice": "^2.2",
         "drupal/commerce_profile_pane": "^1.0",
         "drupal/commerce_prorater_stepped_proportional": "^2.0",
         "drupal/commerce_recipe_core": "^1.0",
         "drupal/commerce_recurring": "^1.0@RC",
+        "drupal/commerce_recurring_log": "^1.0",
         "drupal/commerce_reports": "^1.0@RC",
+        "drupal/commerce_shipping": "^3.0",
+        "drupal/commerce_simplenews_checkout": "^2.0@RC",
         "drupal/commerce_stock": "^3.0@beta",
-        "drupal/commerce_stripe": "^2.0",
-        "drupal/commerce_timeslots": "1.0.x-dev",
+        "drupal/commerce_stripe": "^2.2",
         "drupal/commerce_tip": "^1.0",
-        "drupal/commerce_variation_bundle": "^1.0",
         "drupal/config_split": "^2.0",
-        "drupal/core": "^11.3",
-        "drupal/core-composer-scaffold": "^11.3",
-        "drupal/core-vendor-hardening": "^11.3",
-        "drupal/crawler_rate_limit": "^3.1",
+        "drupal/core": "^11.4",
+        "drupal/core-composer-scaffold": "^11.4.7",
+        "drupal/core-project-message": "^11.4.7",
+        "drupal/core-recommended": "^11.4.7",
+        "drupal/core-vendor-hardening": "^11.4.7",
+        "drupal/crawler_rate_limit": "3.1.0",
         "drupal/ctools": "^4.1",
         "drupal/default_content": "^2.0@alpha",
-        "drupal/diff": "^1.7@RC",
+        "drupal/devel_entity_updates": "^5.0",
+        "drupal/diff": "^2.0@beta",
         "drupal/disqus": "^2.0.2",
         "drupal/easy_breadcrumb": "^2.0.7",
         "drupal/entity_delta_formatter": "^2.1",
@@ -101,10 +115,12 @@
         "drupal/facets_pretty_paths": "^2.0",
         "drupal/field_permissions": "^1.4",
         "drupal/file_delete": "^3.0",
+        "drupal/file_to_media": "^1.0",
+        "drupal/gin": "^5.0",
+        "drupal/gin_toolbar": "^3.0",
         "drupal/google_analytics": "^4.0.2",
         "drupal/honeypot": "^2.2",
         "drupal/image_delta_formatter": "^1.3",
-        "drupal/jquery_downgrade": "^1.0",
         "drupal/jquery_ui": "^1.7",
         "drupal/jquery_ui_datepicker": "^2.1",
         "drupal/jquery_ui_slider": "^2.1",
@@ -112,8 +128,12 @@
         "drupal/key": "^1.20",
         "drupal/link_attributes": "^2.1",
         "drupal/logging_alerts": "^2.1@beta",
-        "drupal/mailsystem": "^4.5",
+        "drupal/login_emailusername": "^3.0",
         "drupal/menu_block": "^1.11",
+        "drupal/ms_clarity": "^2.0",
+        "drupal/optimize_database_tables": "^1.2",
+        "drupal/paragraphs": "^1.20",
+        "drupal/paragraphs_ee": "^10.0",
         "drupal/pathauto": "^1.12",
         "drupal/pdf": "^1.2",
         "drupal/phone_number": "^2.0@alpha",
@@ -121,32 +141,39 @@
         "drupal/r4032login": "^2.2",
         "drupal/realname": "^2.0@beta",
         "drupal/redirect": "^1.9",
-        "drupal/responsive_favicons": "^4.0",
+        "drupal/redirect_or_410": "1.0.x-dev",
         "drupal/scheduler": "^2.1",
         "drupal/schema_metatag": "^3.0.1",
         "drupal/search_api": "^1.35",
         "drupal/seo_checklist": "^5.2",
         "drupal/simple_block": "^1.6@beta",
-        "drupal/symfony_mailer": "^1.5",
+        "drupal/simplenews": "4.x-dev",
+        "drupal/simplenews_stats": "^4.0@beta",
+        "drupal/spamaway": "^2.0",
+        "drupal/stable9": "^11.3 || ^1",
+        "drupal/symfony_mailer": "^1.6",
+        "drupal/symfony_mailer_queue": "^1.2",
         "drupal/term_condition": "^2.0",
+        "drupal/token_or": "^2.3",
         "drupal/twig_tweak": "^3.3",
         "drupal/upgrade_status": "^4.3",
         "drupal/user_csv_import": "^2.0",
         "drupal/varbase_bootstrap_paragraphs": "^10.0.9",
         "drupal/views_data_export": "^1.8",
+        "drupal/visitors": "3589175-support-geoip2geoip23-dev",
         "drupal/webform": "^6.3@beta",
         "drupal/webform_ip_geo": "^1.0",
         "drupal/webform_mailchimp": "^5.11",
+        "drupal/webform_simplenews_handler": "^2.0",
         "drupal/xmlsitemap": "^2.0",
         "drush/drush": "^13",
         "enyo/dropzone": "^5.9.3",
         "fourkitchens/pots": "general-deploy-dev",
         "geoip2/geoip2": "^3.2",
+        "matomo/device-detector": "^6",
         "mglaman/composer-drupal-lenient": "^1.0",
         "mozilla/pdf.js": "^5.1",
         "npm-asset/blazy": "^1.8.2",
-
-        "dompdf/dompdf": ">=3.0.0",
         "oomphinc/composer-installers-extender": "^2.0.1",
         "thinkshout/mailchimp-api-php": "^3.0",
         "vlucas/phpdotenv": "^5.6"
@@ -155,7 +182,7 @@
         "sort-packages": true,
         "platform-check": false,
         "platform": {
-            "php": "8.4"
+            "php": "8.5"
         },
         "allow-plugins": {
             "composer/installers": true,
@@ -163,10 +190,16 @@
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "drupal/console-extend-plugin": true,
             "drupal/core-composer-scaffold": true,
+            "drupal/core-project-message": true,
             "drupal/core-vendor-hardening": true,
             "drupal/drupal-library-installer-plugin": true,
             "mglaman/composer-drupal-lenient": true,
             "oomphinc/composer-installers-extender": true,
+            "php-http/discovery": true,
+            "phpstan/extension-installer": true,
+            "symfony/runtime": true,
+            "tbachert/spi": true,
+            "vardot/varbase-patches": true,
             "zaporylie/composer-drupal-optimizations": true
         }
     },
@@ -181,7 +214,8 @@
             },
             "file-mapping": {
                 "[web-root]/sites/development.services.yml": false,
-                "[web-root]/.htaccess": false
+                "[web-root]/.htaccess": false,
+                "[web-root]/robots.txt": false
             }
         },
         "drupal-core-vendor-hardening": {
@@ -227,9 +261,8 @@
             "dompdf/dompdf": {
                 "PHP 8.4 compatibility": "patches/dompdf-3640.diff"
             },
-            "drupal/block_visibility_groups": {
-                "3503194": "https://git.drupalcode.org/project/block_visibility_groups/-/merge_requests/26.diff",
-                "3450675": "https://git.drupalcode.org/project/block_visibility_groups/-/commit/1955e94152de033effbfa65ecda06c8ced83baf0.patch"
+            "drupal/advanced_email_validation": {
+                "Case-insensitive banned/free/disposable domain matching": "patches/advanced_email_validation-case_insensitive_domain_lists.patch"
             },
             "drupal/bootstrap_basic_image_gallery": {
                 "once": "patches/bootstrap_basic_image_gallery_once.patch"
@@ -239,9 +272,6 @@
             },
             "drupal/commerce_better_product_variation_label": {
                 "field formatter": "patches/commerce_better_product_variation_label-field_formatter.patch"
-            },
-            "drupal/commerce_custom_checkout_message": {
-                "php 8.4": "patches/commerce_custom_checkout_message-3560486-2.patch"
             },
             "drupal/commerce_profile_pane": {
                 "#2953893: Allow creation of a new profile for anonymous": "https://www.drupal.org/files/issues/2020-04-09/allow_creation_of_new_profile-2953893-14.patch"
@@ -256,6 +286,14 @@
             "drupal/commerce_reports": {
                 "#2974570: Drush support": "patches/commerce_reports-2974570-drush_support-15.patch"
             },
+            "drupal/commerce_simplenews_checkout": {
+                "hook_install()/hook_uninstall() still call removed Drupal 7 Variable API functions (variable_set/variable_del/db_query against {variable}), fatals on install": "patches/commerce_simplenews_checkout-remove_d7_variable_api_calls.patch"
+            },
+            "drupal/commerce_stripe": {
+                "#3564625: Reusable payment method is not usable": "patches/commerce_stripe-Reusable_payment_method_is_not_usable-3564625-11-MR199.patch",
+                "Store Express Checkout phone number in field_order_contact": "patches/commerce_stripe-express_checkout_phone-field_order_contact.patch",
+                "Log Express Checkout orders": "patches/commerce_stripe-commerce_log_on_express_checkout.patch"
+            },
             "drupal/commerce_tip": {
                 "#3429408 d11": "https://www.drupal.org/files/issues/2024-03-16/commerce_tip.1.0.2.rector.patch",
                 "#3564301 8.4": "patches/commerce_tip-8.4_fix-3564301-3.patch",
@@ -264,7 +302,6 @@
                 "#3564612 Make Tip Adjustment Type": "patches/commerce_tip-3564612-make_tip_adjustment_type.patch"
             },
             "drupal/core": {
-                "Update: remove error when sending to no email": "patches/drupal-update-remove_error_when_sending_to_no_email.patch",
                 "active trail": "patches/3359511-147.patch",
                 "views fatal on aggregation": "https://www.drupal.org/files/issues/2025-12-03/3513598-views-entityfield-array-filter-typeerror-11.2.x_0.patch"
             },
@@ -275,30 +312,53 @@
                 "reimport": "https://git.drupalcode.org/project/default_content/-/merge_requests/45.diff"
             },
             "drupal/disqus": {
-                "php 8.4": "patches/disqus-3542113-2.patch"
+                "php 8.4": "patches/disqus-3542113-2.patch",
+                "php 8.5: null field name in hook_entity_update/delete": "patches/disqus-8.5-null-field-name.patch"
             },
-            "drupal/entity_delta_formatter": {
-                "d11": "https://www.drupal.org/files/issues/2024-03-17/entity_delta_formatter.8.x-2.1.rector.patch"
+            "drupal/entity_embed": {
+                "#3416529: False-positive recursive rendering detected when the same entity is embedded many times across a single request (e.g. simplenews sending one newsletter to many recipients)": "patches/entity_embed-3416529-recursive_rendering_leak.patch",
+                "Don't log 'Invalid display settings' warning for an empty data-entity-embed-display-settings attribute, which the CKEditor embed button legitimately emits for display plugins that take no settings": "patches/entity_embed-empty_display_settings_warning.patch"
             },
             "drupal/facebook_pixel": {
                 "php 8.4": "patches/facebook_pixel-3558063-mr27.patch"
             },
-            "drupal/phone_number": {
-                "php 8.4": "patches/phone_number-3552395-3.patch",
-                "overstyled": "patches/phone_number-3516091-8.patch"
+            "drupal/ms_clarity": {
+                "3509189: wsod D11": "patches/ms_clarity-3509189-wsod_d11_admin-5.patch"
+            },
+            "drupal/simplenews": {
+                "#3384939: Create GUI for subscription history (list page, access handler, indexes, Views data)": "patches/simplenews-3384939-subscriber-history-gui.patch"
+            },
+            "drupal/simplenews_stats": {
+                "#3268515: Allow Capturing the device type": "patches/simplenews_stats-Allow_capturing_the_device_type-MR23-3268515-223907ef.patch",
+                "#3273499: Add 'sent' action to stats": "patches/simplenews_stats-3273499-stats_action_sent-3-mr25.patch",
+                "Add 'unsubscribe' action to stats view filter and node detail page/chart (local, pending upstream feature request for a generic hook-based extension point)": "patches/simplenews_stats-add_unsubscribe_action-local.patch",
+                "Fix exposed Newsletter/User filters ignoring input (string offset on $this->value; local, report upstream)": "patches/simplenews_stats-fix_filter_value_string_offset-local.patch"
             },
             "drupal/user_csv_import": {
                 "drupal 11": "https://www.drupal.org/files/issues/2025-10-15/user_csv_import_D11.patch"
             },
             "drupal/varbase_media": {
-                "Role upgrade fix": "patches/varbase_media_role_upgrade_100005.patch"
+                "Role upgrade fix": "patches/varbase_media_role_upgrade_100005.patch",
+                "TypeError on entity_embed_dialog when filter_caption is disabled": "patches/varbase_media-data_caption_null_typeerror.patch"
+            },
+            "drupal/visitors": {
+                "GeoIP2 lookup can leave location fields null causing fatal on insert": "patches/visitors-geoip_null_location_fields.patch",
+                "GeoIP2 throws AddressNotFoundException for private/reserved IPs (e.g. local dev), uncaught and fatal on every page view": "patches/visitors-geoip_address_not_found_fatal.patch"
             },
             "drupal/webform_ip_geo": {
                 "php 8.4": "patches/webform_ip_geo-3542116-3-MR5.patch",
-                "drupal 11": "patches/webform_ip_geo-3435648-5-mr4.patch"
+                "drupal 11": "patches/webform_ip_geo-3435648-5-mr4.patch",
+                "Local MaxMind GeoIP2 provider to avoid ipapi.co 429 rate limiting (#3556190)": "patches/webform_ip_geo-3556190-geoip2-local-provider.patch"
             },
             "drupal/webform_mailchimp": {
                 "Add Tags": "https://www.drupal.org/files/issues/2023-12-06/add_configurable_tags-3406527-1.patch"
+            },
+            "drupal/webform_simplenews_handler": {
+                "Map additional simplenews_subscriber fields from webform values": "patches/webform_simplenews_handler-field_mapping-3076172.patch",
+                "Respect 'manage simplenews hidden subscriptions' permission for hidden newsletters": "patches/webform_simplenews_handler-hidden_newsletters.patch"
+            },
+            "disqus/disqus-php": {
+                "php 8.4": "patches/disqus-php-dynamic-properties.patch"
             }
         },
         "drupal-lenient": {
@@ -339,16 +399,11 @@
         "post-update-cmd": [
             "DrupalProject\\composer\\ScriptHandler::createRequiredFiles"
         ],
-        "build-assets": "echo No assets to build",
-        "lint": [
-            "find web/modules/custom web/themes/custom \\( -iname  '*.php' -o -iname '*.inc' -o -iname '*.module' -o -iname '*.install'-o -iname '*.theme' \\) '!' -path '*/node_modules/*' -print0 | xargs -0 -n1 -P8 php -l"
-        ],
-        "code-sniff": [
-            "echo this code smells"
-        ]
+        "build-assets": "echo No assets to build"
     },
     "require-dev": {
-        "drupal/coder": "^8.3",
+        "drupal/coder": "^8.3 || ^9.0.1",
+        "drupal/core-dev": "^11.4.4",
         "drupal/devel": "^5.4",
         "phpcompatibility/php-compatibility": "^9.3"
     }

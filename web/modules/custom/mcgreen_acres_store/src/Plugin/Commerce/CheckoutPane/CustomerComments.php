@@ -25,6 +25,10 @@ class CustomerComments extends CheckoutPaneCustomerComments {
    */
   public function buildPaneForm(array $pane_form, FormStateInterface $form_state, array &$complete_form) {
     $form = parent::buildPaneForm($pane_form, $form_state, $complete_form);
+    // Shown regardless of cart composition: reaching regular checkout at
+    // all means we can't tell whether a farm-stand-eligible order is being
+    // picked up today or ordered ahead, so this is always a valid place to
+    // flag pickup timing, not just for orders that clearly need it.
     $form['comments']['#prefix'] = Markup::create('<p>' . $this->t('This is a great place to add pickup appointment requests, special requests about the product or other important information.') . '</p>');
     return $form;
   }

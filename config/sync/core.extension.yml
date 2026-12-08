@@ -3,24 +3,27 @@ _core:
 module:
   address: 0
   admin_toolbar: 0
+  advanced_email_validation: 0
   advanced_text_formatter: 0
   advancedqueue: 0
   antibot: 0
   automated_cron: 0
   better_exposed_filters: 0
-  blazy: 0
   block: 0
   block_class: 0
   block_content: 0
   block_visibility_groups: 0
   bootstrap_basic_image_gallery: 0
   breakpoint: 0
+  charts: 0
+  charts_chartjs: 0
   checklistapi: 0
   ckeditor5: 0
   commerce: 0
   commerce_agree_terms: 0
   commerce_better_product_variation_label: 0
   commerce_cart: 0
+  commerce_cart_redirection: 0
   commerce_checkout: 0
   commerce_checkout_link: 0
   commerce_custom_checkout_message: 0
@@ -36,9 +39,12 @@ module:
   commerce_profile_pane: 0
   commerce_promotion: 0
   commerce_prorater_stepped_proportional: 0
+  commerce_receipt_on_payment: 0
   commerce_recurring: 0
+  commerce_recurring_log: 0
   commerce_reports: 0
   commerce_shipping: 0
+  commerce_simplenews_checkout: 0
   commerce_stock: 0
   commerce_stock_enforcement: 0
   commerce_stock_field: 0
@@ -56,7 +62,9 @@ module:
   csv_serialization: 0
   ctools: 0
   custom_commerce_login_pane: 0
+  custom_commerce_simplenews_checkout: 0
   custom_commerce_tip: 0
+  custom_mailer_timeout: 0
   custom_user_tokens: 0
   datetime: 0
   datetime_range: 0
@@ -75,9 +83,11 @@ module:
   entity_browser_enhanced: 0
   entity_browser_entity_form: 0
   entity_browser_generic_embed: 0
+  entity_clone: 0
   entity_delta_formatter: 0
   entity_embed: 0
   entity_reference_revisions: 0
+  entity_usage: 0
   facebook_pixel: 0
   facebook_pixel_commerce: 0
   facets: 0
@@ -88,36 +98,46 @@ module:
   field_ui: 0
   file: 0
   file_delete: 0
+  file_to_media: 0
   filter: 0
   focal_point: 0
   google_analytics: 0
   help: 0
-  history: 0
   honeypot: 0
   image: 0
   image_delta_formatter: 0
   inline_entity_form: 0
   interval: 0
-  jquery_downgrade: 0
   jquery_ui: 0
   jquery_ui_datepicker: 0
   jquery_ui_slider: 0
   jquery_ui_touch_punch: 0
-  juicer_capture: 0
   key: 0
   layout_discovery: 0
   link: 0
   link_attributes: 0
   link_attributes_menu_link_content: 0
+  login_emailusername: 0
   mailchimp: 0
   mailer_transport: 0
   maxlength: 0
   mcgreen_acres_custom: 0
+  mcgreen_acres_newsletter_history: 0
+  mcgreen_acres_newsletter_segments: 0
+  mcgreen_acres_newsletter_send_log: 0
+  mcgreen_acres_quick_stock: 0
   mcgreen_acres_store: 0
+  mcgreen_by_weight_orders: 0
+  mcgreen_cut_sheet: 0
+  mcgreen_order_payment: 0
+  mcgreen_square_sync: 0
+  mcgreen_subscription_payment: 0
+  mcgreen_webform_network_check: 0
   media: 0
   media_bulk_upload: 0
   media_bulk_upload_dropzonejs: 0
   media_library: 0
+  media_library_edit: 0
   menu_block: 0
   menu_ui: 0
   metatag: 0
@@ -125,14 +145,18 @@ module:
   metatag_hreflang: 0
   metatag_open_graph: 0
   metatag_pinterest: 0
+  metatag_routes: 0
   metatag_twitter_cards: 0
   metatag_verification: 0
   metatag_views: 0
+  ms_clarity: 0
   mysql: 0
   node: 0
+  optimize_database_tables: 0
   options: 0
   page_cache: 0
   paragraphs_edit: 0
+  paragraphs_features: 0
   paragraphs_previewer: 0
   path: 0
   path_alias: 0
@@ -146,8 +170,10 @@ module:
   realname: 0
   recipe_tracker: 0
   redirect: 0
+  redirect_or_410: 0
   responsive_image: 0
   rest: 0
+  sales_chart: 0
   scheduler: 0
   schema_article: 0
   schema_image_object: 0
@@ -167,13 +193,19 @@ module:
   serialization: 0
   shortcut: 0
   simple_block: 0
+  simplenews: 0
+  simplenews_stats: 0
+  simplenews_stats_unsubscribe: 0
+  spamaway: 0
   state_machine: 0
   symfony_mailer: 0
+  symfony_mailer_queue: 0
   system: 0
   taxonomy: 0
   term_condition: 0
   text: 0
   token: 0
+  token_or: 0
   toolbar: 0
   twig_tweak: 0
   update: 0
@@ -186,11 +218,15 @@ module:
   views_infinite_scroll: 0
   views_ui: 0
   viewsreference: 0
+  visitors: 0
+  visitors_geoip: 0
   webform: 0
   webform_attachment: 0
   webform_ip_geo: 0
+  webform_ip_geo_geoip2: 0
   webform_ip_geo_ipapi_co: 0
   webform_mailchimp: 0
+  webform_simplenews_handler: 0
   webform_submission_export_import: 0
   webform_templates: 0
   webform_ui: 0
@@ -205,9 +241,12 @@ module:
   views: 10
   paragraphs: 11
   varbase_bootstrap_paragraphs: 12
+  paragraphs_ee: 15
   standard: 1000
 theme:
   mcgreen_acres_theme: 0
   claro: 0
   stable9: 0
+  gin: 0
+  default_admin: 0
 profile: standard

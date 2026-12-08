@@ -3,7 +3,12 @@ langcode: en
 status: open
 dependencies:
   module:
+    - advanced_email_validation
+    - mcgreen_acres_newsletter_segments
+    - mcgreen_webform_network_check
+    - spamaway
     - webform_mailchimp
+    - webform_simplenews_handler
 weight: 0
 open: null
 close: null
@@ -17,20 +22,23 @@ categories: {  }
 elements: |-
   markup:
     '#type': webform_markup
-    '#markup': |-
-      <h2><strong>Join the wait list for the herd share!</strong></h2>
-
-      <p>We will contact people on a first come first serve basis.</p>
+    '#markup': '<h2><strong>Join the wait list for the herd share!</strong></h2><p>We will contact you when the herd share reopens.</p>'
   fname:
     '#title': 'First Name'
     '#type': textfield
     '#required': true
     '#default_value': '[current-user:display-name]'
+    '#maxlength': 50
+    '#pattern': '^(?!.*(://|[Ww]{3}\.|[A-Za-z0-9]\.[A-Za-z]{2,}/)).*$'
+    '#pattern_error': 'Please enter your name only.'
   lname:
     '#title': 'Last Name'
     '#type': textfield
     '#required': true
     '#default_value': ''
+    '#maxlength': 50
+    '#pattern': '^(?!.*(://|[Ww]{3}\.|[A-Za-z0-9]\.[A-Za-z]{2,}/)).*$'
+    '#pattern_error': 'Please enter your name only.'
   email:
     '#title': 'Your Email'
     '#type': email
@@ -49,6 +57,14 @@ elements: |-
     '#type': ip_geo
     '#title': 'Submission Location'
     '#value': '[city], [region], [region_code]'
+  subscribe_newsletter:
+    '#type': checkbox
+    '#title': 'Keep me updated with news and offers.'
+    '#default_value': true
+  network_check:
+    '#type': value
+    '#title': 'Network check'
+    '#value': ''
   actions:
     '#type': webform_actions
     '#title': 'Submit button(s)'
@@ -286,7 +302,10 @@ handlers:
     label: MailChimp
     notes: ''
     status: true
-    conditions: {  }
+    conditions:
+      enabled:
+        ':input[name="network_check"]':
+          '!value': hosting
     weight: 0
     settings:
       list: e31f5f79c4
@@ -296,4 +315,160 @@ handlers:
       interest_groups: {  }
       control: ''
       tags: HerdShareWaitList
+  email_1:
+    id: email
+    handler_id: email_1
+    label: 'Response Email'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="network_check"]':
+          '!value': hosting
+    weight: 0
+    settings:
+      states:
+        - completed
+      to_mail: '[webform_submission:values:email:raw]'
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: _default
+      from_options: {  }
+      from_name: _default
+      reply_to: ''
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      subject: "You're on the McGreen Acres Herd Share Waitlist."
+      body: '<p>Hi there,</p><p>Thank you for your interest in our herd share program. We''ve added you to our waitlist.</p><p>Both of our cows are entering their natural dry period before calving, so we have temporarily closed enrollment. We expect the dry period to last approximately 2-3 months beginning around June 1. Once the herd freshens and we evaluate production, we will reach out to the waitlist before reopening enrollment.</p><p>Re-entry is subject to availability and current share pricing at the time of reopening. If you have questions in the meantime, our <a href="https://mcgreenacres.com/herd-share/dry-period-faq">dry period FAQ</a> covers the details.</p><p>We appreciate your interest and look forward to connecting with you when shares are available.</p><p>Rebecca<br>McGreen Acres<br>mcgreenacres.com</p>'
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      html: true
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
+  submission_newsletter:
+    id: submission_newsletter
+    handler_id: submission_newsletter
+    label: 'Submission Newsletter'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="subscribe_newsletter"]':
+          checked: true
+        ':input[name="network_check"]':
+          '!value': hosting
+    weight: 0
+    settings:
+      states:
+        completed: completed
+        draft: 0
+        converted: 0
+        updated: 0
+      newsletters_lst:
+        mcgreen_acres_newsletter: mcgreen_acres_newsletter
+        herd_share_updates: 0
+        default: 0
+        the_weekly_dozen_updates: 0
+      token: default
+      field_mapping_source:
+        mail: email
+        field_first_name: fname
+        field_last_name: lname
+        field_location: submission_location
+        field_optin_ip: _other
+        field_phone: phone
+      field_mapping_value:
+        mail: ''
+        field_first_name: ''
+        field_last_name: ''
+        field_location: ''
+        field_optin_ip: '[webform_submission:ip-address]'
+        field_phone: ''
+      action: subscribe
+      debug: false
+  subscriber_tags:
+    id: subscriber_tags
+    handler_id: subscriber_tags
+    label: 'Subscriber Tags'
+    notes: ''
+    status: true
+    conditions:
+      enabled:
+        ':input[name="subscribe_newsletter"]':
+          checked: true
+        ':input[name="network_check"]':
+          '!value': hosting
+    weight: 1
+    settings:
+      mail_source: email
+      tags: HerdShareWaitList
+  spamaway:
+    id: spamaway_anti_spam_forms
+    handler_id: spamaway
+    label: SpamAway
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -10
+    settings:
+      spamaway_anti_spam_field_names: 'fname,lname'
+      spamaway_anti_spam_threshold_percentage: '80,80'
+      spamaway_anti_spam_allowed_count: 5
+      spamaway_anti_spam_logging: 1
+      spamaway_anti_spam_hash: sha256
+      spamaway_anti_spam_period: 0
+      spamaway_anti_spam_ip_period: 36000
+      spamaway_anti_spam_allowed_ip_count: 4
+      spamaway_query_limit: 200
+      spamaway_ip_check_enabled: true
+  network_check:
+    id: network_check
+    handler_id: network_check
+    label: 'Network check'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -50
+    settings: {  }
+  advanced_email_webform_validator:
+    id: advanced_email_webform_validator_handler
+    handler_id: advanced_email_webform_validator
+    label: 'Advanced email webform validator'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -50
+    settings:
+      override_site_defaults: false
+      rules:
+        mx_lookup: false
+        disposable: false
+        free: false
+        banned: false
+      error_messages:
+        basic: ''
+        mx_lookup: ''
+        disposable: ''
+        free: ''
+        banned: ''
+      domain_lists:
+        disposable:
+          - ''
+        free:
+          - ''
+        banned:
+          - ''
+      emails:
+        '[webform_submission:values:email:html_email]': '[webform_submission:values:email:html_email]'
 variants: {  }

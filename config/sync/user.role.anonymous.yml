@@ -7,10 +7,13 @@ dependencies:
   module:
     - commerce_checkout
     - commerce_product
+    - commerce_shipping
     - disqus
     - field_permissions
     - filter
     - media
+    - profile
+    - simplenews
     - system
 _core:
   default_config_hash: pq_mEIu_B4widZN7Ap81iCJSjShFFdcL0jEiCi8VrDk
@@ -22,11 +25,17 @@ permissions:
   - 'access checkout'
   - 'access content'
   - 'access user profiles'
+  - 'create phone profile'
+  - 'delete own phone profile'
+  - 'subscribe to newsletters'
+  - 'update own phone profile'
   - 'use text format restricted_html'
   - 'view commerce_product'
+  - 'view commerce_shipping_method'
   - 'view disqus comments'
   - 'view field_author_description'
   - 'view media'
   - 'view own field_author_description'
+  - 'view own phone profile'
   - 'view own user_picture'
   - 'view user_picture'

@@ -1,0 +1,11 @@
+parameters:
+  level: 2
+  paths:
+    - web/modules/custom
+  excludePaths:
+    - '*/tests/*'
+  ignoreErrors:
+    -
+      identifier: new.static
+    -
+      identifier: globalDrupalDependencyInjection.useDependencyInjection

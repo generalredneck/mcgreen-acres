@@ -2,6 +2,16 @@
 
 /**
  * @file
+ * Install, update and uninstall functions for mcgreen_acres_custom.
+ */
+
+use Drupal\profile\Entity\Profile;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\simplenews\Entity\Subscriber;
+
+/**
+ * @file
  * Install, update and uninstall functions for the mcgreen_acres_custom module.
  */
 
@@ -30,7 +40,7 @@ function mcgreen_acres_custom_update_10002() {
   // Ensure the field_phone field exists on profile.customer.
   $field_storage = \Drupal::entityTypeManager()->getStorage('field_storage_config')->load('profile.field_phone');
   if (!$field_storage) {
-    $field_storage = \Drupal\field\Entity\FieldStorageConfig::create([
+    $field_storage = FieldStorageConfig::create([
       'uuid' => '1d3e044a-4836-43f8-87a0-41b5ef0ab0e5',
       'field_name' => 'field_phone',
       'entity_type' => 'profile',
@@ -51,7 +61,7 @@ function mcgreen_acres_custom_update_10002() {
 
   $field_config = \Drupal::entityTypeManager()->getStorage('field_config')->load('profile.customer.field_phone');
   if (!$field_config) {
-    $field_config = \Drupal\field\Entity\FieldConfig::create([
+    $field_config = FieldConfig::create([
       'uuid' => '52078217-2d9f-4813-8194-58149acc17d2',
       'field_name' => 'field_phone',
       'entity_type' => 'profile',
@@ -84,7 +94,8 @@ function mcgreen_acres_custom_update_10002() {
 
     // Get the first customer profile.
     if ($user->hasField('customer_profiles') && !$user->get('customer_profiles')->isEmpty()) {
-      $profile = $user->get('customer_profiles')->first()->entity;
+      /** @var \Drupal\profile\Entity\ProfileInterface $profile */
+      $profile = $user->get('customer_profiles')->entity;
       if ($profile && $profile->hasField('field_phone')) {
         $profile->set('field_phone', $phone_value);
         $profile->save();
@@ -179,23 +190,26 @@ function mcgreen_acres_custom_update_10006() {
 
     // Get the customer profile.
     if ($user->hasField('customer_profiles') && !$user->get('customer_profiles')->isEmpty()) {
-      $customer_profile = $user->get('customer_profiles')->first()->entity;
+      /** @var \Drupal\profile\Entity\ProfileInterface $customer_profile */
+      $customer_profile = $user->get('customer_profiles')->entity;
       if ($customer_profile && $customer_profile->hasField('field_phone') && !$customer_profile->get('field_phone')->isEmpty()) {
         $phone_value = $customer_profile->get('field_phone')->value;
 
         // Get or create the phone profile.
         $phone_profile = NULL;
         if ($user->hasField('phone_profiles') && !$user->get('phone_profiles')->isEmpty()) {
-          $phone_profile = $user->get('phone_profiles')->first()->entity;
-        } else {
+          /** @var \Drupal\profile\Entity\ProfileInterface $phone_profile */
+          $phone_profile = $user->get('phone_profiles')->entity;
+        }
+        else {
           // Create a new phone profile.
-          $phone_profile = \Drupal\profile\Entity\Profile::create([
+          $phone_profile = Profile::create([
             'type' => 'phone',
             'uid' => $user->id(),
           ]);
           $phone_profile->save();
-          // Assuming the phone_profiles field gets updated automatically or we need to set it.
-          // For simplicity, assume it's set.
+          // Assuming the phone_profiles field gets updated automatically
+          // or we need to set it. For simplicity, assume it's set.
         }
 
         if ($phone_profile && $phone_profile->hasField('field_phone')) {
@@ -207,4 +221,328 @@ function mcgreen_acres_custom_update_10006() {
   }
 
   return t('Moved phone numbers from customer profiles to phone profiles.');
+}
+
+/**
+ * Subscribe all users to the default newsletter.
+ */
+function mcgreen_acres_custom_update_10007() {
+  $uids = \Drupal::entityTypeManager()->getStorage('user')
+    ->getQuery()
+    ->accessCheck(FALSE)
+    ->execute();
+  // Replace 'default' with the id of the newsletter you want them to be
+  // subscribed to.
+  $newsletter_id = 'default';
+  foreach ($uids as $uid) {
+    $subscriber = Subscriber::loadByUid($uid, TRUE);
+    if ($subscriber) {
+
+      $subscriber->subscribe($newsletter_id);
+      $subscriber->save();
+    }
+  }
+  // Load all users with a Commerce Subscription for the herd share and
+  // subscribe them to the newsletter as well.
+  $newsletter_id = 'herd_share_updates';
+  $subscription_ids = \Drupal::entityTypeManager()->getStorage('commerce_subscription')->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('purchased_entity.target_id', '28')
+    ->condition('state', 'active')
+    ->execute();
+  foreach ($subscription_ids as $subscription_id) {
+    /** @var \Drupal\commerce_recurring\Entity\SubscriptionInterface $subscription */
+    $subscription = \Drupal::entityTypeManager()->getStorage('commerce_subscription')->load($subscription_id);
+    if ($subscription) {
+      $uid = $subscription->getOwnerId();
+      $subscriber = Subscriber::loadByUid($uid, TRUE);
+      if ($subscriber) {
+        $subscriber->subscribe($newsletter_id);
+        $subscriber->save();
+      }
+    }
+  }
+  return t('Update 10007 completed successfully.');
+}
+
+/**
+ * Reconciles the default and herd share newsletter subscriptions.
+ *
+ * Update 10007 subscribed every user to the "default" newsletter
+ * unconditionally (regardless of account status) and only ever subscribed
+ * users to "herd_share_updates" (never unsubscribed them if their herd
+ * share subscription later became canceled). This corrects both newsletters
+ * for all existing users to match the ongoing behavior implemented in
+ * mcgreen_acres_custom_user_update() and
+ * \Drupal\mcgreen_acres_store\EventSubscriber\HerdShareNewsletterSubscriber.
+ */
+function mcgreen_acres_custom_update_10008() {
+  $user_storage = \Drupal::entityTypeManager()->getStorage('user');
+
+  // Reconcile "default": subscribed only for active (non-blocked) accounts.
+  $uids = $user_storage->getQuery()->accessCheck(FALSE)->execute();
+  foreach ($user_storage->loadMultiple($uids) as $user) {
+    $subscriber = Subscriber::loadByUid($user->id(), TRUE);
+    if (!$subscriber) {
+      continue;
+    }
+    if ($user->isActive()) {
+      $subscriber->subscribe('default');
+    }
+    else {
+      $subscriber->unsubscribe('default');
+    }
+    $subscriber->save();
+  }
+
+  // Reconcile "herd_share_updates": subscribed only for users whose herd
+  // share (product variation 28) commerce_subscription is currently active.
+  // Consider every user who has ever had one of these subscriptions, not
+  // just currently-active ones, so canceled subscribers get unsubscribed.
+  $subscription_storage = \Drupal::entityTypeManager()->getStorage('commerce_subscription');
+  $subscription_ids = $subscription_storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('purchased_entity.target_id', '28')
+    ->execute();
+
+  $active_uids = [];
+  $all_uids = [];
+  /** @var \Drupal\commerce_recurring\Entity\SubscriptionInterface $subscription */
+  foreach ($subscription_storage->loadMultiple($subscription_ids) as $subscription) {
+    $uid = $subscription->getOwnerId();
+    $all_uids[$uid] = TRUE;
+    if ($subscription->getState()->getId() === 'active') {
+      $active_uids[$uid] = TRUE;
+    }
+  }
+
+  foreach (array_keys($all_uids) as $uid) {
+    $subscriber = Subscriber::loadByUid($uid, TRUE);
+    if (!$subscriber) {
+      continue;
+    }
+    if (isset($active_uids[$uid])) {
+      $subscriber->subscribe('herd_share_updates');
+    }
+    else {
+      $subscriber->unsubscribe('herd_share_updates');
+    }
+    $subscriber->save();
+  }
+
+  return t('Reconciled default and herd share newsletter subscriptions for all users.');
+}
+
+/**
+ * Subscribes or unsubscribes every user to a product subscription newsletter.
+ *
+ * A user is subscribed if they have ever had a commerce_subscription for
+ * $variation_id and at least one of those is currently active; otherwise
+ * they are unsubscribed. Users who never had one of these subscriptions are
+ * left untouched.
+ *
+ * @param int $variation_id
+ *   The product variation ID the commerce_subscription is purchasing.
+ * @param string $newsletter_id
+ *   The simplenews newsletter ID to keep in sync.
+ */
+function _mcgreen_acres_custom_reconcile_product_subscription_newsletter($variation_id, $newsletter_id) {
+  $subscription_storage = \Drupal::entityTypeManager()->getStorage('commerce_subscription');
+  $subscription_ids = $subscription_storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('purchased_entity.target_id', $variation_id)
+    ->execute();
+
+  $active_uids = [];
+  $all_uids = [];
+  /** @var \Drupal\commerce_recurring\Entity\SubscriptionInterface $subscription */
+  foreach ($subscription_storage->loadMultiple($subscription_ids) as $subscription) {
+    $uid = $subscription->getOwnerId();
+    $all_uids[$uid] = TRUE;
+    if ($subscription->getState()->getId() === 'active') {
+      $active_uids[$uid] = TRUE;
+    }
+  }
+
+  foreach (array_keys($all_uids) as $uid) {
+    $subscriber = Subscriber::loadByUid($uid, TRUE);
+    if (!$subscriber) {
+      continue;
+    }
+    if (isset($active_uids[$uid])) {
+      $subscriber->subscribe($newsletter_id);
+    }
+    else {
+      $subscriber->unsubscribe($newsletter_id);
+    }
+    $subscriber->save();
+  }
+}
+
+/**
+ * Reconciles the "The Weekly Dozen" newsletter subscription.
+ *
+ * Mirrors mcgreen_acres_custom_update_10008()'s herd share reconciliation
+ * for the newly added \Drupal\mcgreen_acres_store\EventSubscriber\
+ * ProductSubscriptionNewsletterSubscriber entry for product variation 45
+ * (/product/weekly-dozen), which keeps "the_weekly_dozen_updates" in sync
+ * going forward.
+ */
+function mcgreen_acres_custom_update_10009() {
+  _mcgreen_acres_custom_reconcile_product_subscription_newsletter(45, 'the_weekly_dozen_updates');
+
+  return t('Reconciled "The Weekly Dozen" newsletter subscriptions for all users.');
+}
+
+/**
+ * Adds fields to simplenews_subscriber for the Mailchimp CSV import.
+ *
+ * Adds a "Subscriber Tags" taxonomy vocabulary plus first/last name, phone,
+ * location, opt-in IP and tags fields on simplenews_subscriber, so legacy
+ * Mailchimp subscriber data (most of whom have no Drupal user account) has
+ * somewhere to live. See simplenews_subscriber's own subscribe/unsubscribe
+ * history for opt-in/confirm timestamps; "created" is used directly for the
+ * original Mailchimp opt-in date.
+ */
+function mcgreen_acres_custom_update_10010() {
+  // Subscriber Tags vocabulary, kept separate from the "tags" vocabulary
+  // (which is for blog/content, not subscriber segmentation).
+  $vocabulary_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary');
+  if (!$vocabulary_storage->load('subscriber_tags')) {
+    $vocabulary_storage->create([
+      'vid' => 'subscriber_tags',
+      'name' => 'Subscriber Tags',
+      'description' => 'Segmentation tags for newsletter subscribers, imported from Mailchimp.',
+    ])->save();
+  }
+
+  $entity_type = 'simplenews_subscriber';
+  $bundle = 'simplenews_subscriber';
+
+  $fields = [
+    'field_first_name' => [
+      'type' => 'string',
+      'label' => 'First name',
+      'settings' => ['max_length' => 255],
+    ],
+    'field_last_name' => [
+      'type' => 'string',
+      'label' => 'Last name',
+      'settings' => ['max_length' => 255],
+    ],
+    'field_phone' => [
+      'type' => 'string',
+      'label' => 'Phone',
+      'settings' => ['max_length' => 255],
+    ],
+    'field_location' => [
+      'type' => 'string',
+      'label' => 'Location',
+      'description' => 'Free-text city/state/zip, imported from Mailchimp. Not a full postal address.',
+      'settings' => ['max_length' => 255],
+    ],
+    'field_optin_ip' => [
+      'type' => 'string',
+      'label' => 'Opt-in IP address',
+      'description' => 'IP address recorded at original opt-in, imported from Mailchimp as a minimal consent record.',
+      'settings' => ['max_length' => 128],
+    ],
+  ];
+
+  foreach ($fields as $field_name => $field_info) {
+    $field_storage = \Drupal::entityTypeManager()->getStorage('field_storage_config')->load("{$entity_type}.{$field_name}");
+    if (!$field_storage) {
+      $field_storage = FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => $entity_type,
+        'type' => $field_info['type'],
+        'settings' => $field_info['settings'],
+      ]);
+      $field_storage->save();
+    }
+
+    $field_config = \Drupal::entityTypeManager()->getStorage('field_config')->load("{$entity_type}.{$bundle}.{$field_name}");
+    if (!$field_config) {
+      FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => $entity_type,
+        'bundle' => $bundle,
+        'label' => $field_info['label'],
+        'description' => $field_info['description'] ?? '',
+        'required' => FALSE,
+      ])->save();
+    }
+  }
+
+  $tags_field_storage = \Drupal::entityTypeManager()->getStorage('field_storage_config')->load("{$entity_type}.field_tags");
+  if (!$tags_field_storage) {
+    $tags_field_storage = FieldStorageConfig::create([
+      'field_name' => 'field_tags',
+      'entity_type' => $entity_type,
+      'type' => 'entity_reference',
+      'cardinality' => -1,
+      'settings' => ['target_type' => 'taxonomy_term'],
+    ]);
+    $tags_field_storage->save();
+  }
+
+  $tags_field_config = \Drupal::entityTypeManager()->getStorage('field_config')->load("{$entity_type}.{$bundle}.field_tags");
+  if (!$tags_field_config) {
+    FieldConfig::create([
+      'field_name' => 'field_tags',
+      'entity_type' => $entity_type,
+      'bundle' => $bundle,
+      'label' => 'Tags',
+      'required' => FALSE,
+      'settings' => [
+        'handler' => 'default:taxonomy_term',
+        'handler_settings' => [
+          'target_bundles' => ['subscriber_tags' => 'subscriber_tags'],
+          'auto_create' => TRUE,
+        ],
+      ],
+    ])->save();
+  }
+
+  return t('Added Mailchimp import fields and the Subscriber Tags vocabulary.');
+}
+
+/**
+ * Removes newsletter subscribers created by contact-form spam senders.
+ *
+ * These addresses came from fake wholesale-order / marketing spam through
+ * the contact form's "subscribe" checkbox. Their domains are now on the
+ * advanced_email_validation banned list, so they can't re-subscribe.
+ */
+function mcgreen_acres_custom_update_10011() {
+  $mails = [
+    'amy.collett@bizwell.org',
+    'leo.scott@immensitylogistics.com',
+    'procurement@legendsglobal.us',
+    'jessicca.harrington@metlhodsmachine.com',
+  ];
+  $storage = \Drupal::entityTypeManager()->getStorage('simplenews_subscriber');
+  $subscribers = $storage->loadByProperties(['mail' => $mails]);
+  $storage->delete($subscribers);
+
+  return t('Deleted @count spam newsletter subscribers.', ['@count' => count($subscribers)]);
+}
+
+/**
+ * Removes more newsletter subscribers created by contact-form spam senders.
+ *
+ * A franchising pitch and a packaging-manufacturer solicitation came through
+ * the contact form with the "subscribe" box ticked. Unlike the senders removed
+ * in update 10011, their domains are not banned (one is a Gmail address).
+ */
+function mcgreen_acres_custom_update_10012() {
+  $mails = [
+    'development@franchisecreator.com',
+    'peter.mypackaginglane@gmail.com',
+  ];
+  $storage = \Drupal::entityTypeManager()->getStorage('simplenews_subscriber');
+  $subscribers = $storage->loadByProperties(['mail' => $mails]);
+  $storage->delete($subscribers);
+
+  return t('Deleted @count spam newsletter subscribers.', ['@count' => count($subscribers)]);
 }

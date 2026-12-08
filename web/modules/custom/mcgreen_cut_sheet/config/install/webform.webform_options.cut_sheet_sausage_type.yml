@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies: {  }
+id: cut_sheet_sausage_type
+label: 'Cut sheet: sausage type'
+category: 'Cut sheet'
+likert: false
+options: |-
+  breakfast_bag: Breakfast sausage in bags
+  hot_breakfast_bag: Hot breakfast sausage in bags
+  smoked_sausage: Smoked sausage
+  fully_cooked_links: Fully cooked links
+  raw_sausage: Raw sausage
+  contact_me: 'Something else, such as bratwurst: have the butcher contact me to discuss'

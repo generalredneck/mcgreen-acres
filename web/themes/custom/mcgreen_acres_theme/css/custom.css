@@ -220,7 +220,6 @@ figure {
   font-family: 'Kaushan Script', cursive;
   color: rgb(0,93,40);
 }
-
 .clv_logo img {
   height: 140px;
 }
@@ -259,26 +258,6 @@ figure {
     text-align: center;
 }
 
-@media (max-width: 1199px) {
-  .index_v2.clv_main_wrapper .clv_right_header .clv_menu {
-    padding-right: 185px;
-  }
-}
-
-@media (max-width: 991px) {
-  .index_v2.clv_main_wrapper .clv_right_header .clv_menu {
-    left: auto;
-    padding-right: 20px;
-  }
-  .clv_right_header .clv_menu .clv_menu_nav {
-    background-color: rgb(0,93,40);
-  }
-
-  .index_v2.clv_main_wrapper .clv_right_header .clv_menu .clv_menu_nav > ul > li:last-child > a {
-    border-right: none;
-    padding-right: 0;
-  }
-}
 
 .clv_right_header .clv_menu .cart_nav > ul > li > a > svg > path{
   fill: #000000;
@@ -317,7 +296,8 @@ figure {
   padding-top: 25px;
 }
 
-.path-frontpage .index_v2 main {
+.path-frontpage .index_v2 main,
+.path-landingpage .index_v2 main {
   padding-top: 0px;
 }
 
@@ -366,7 +346,7 @@ figure {
 
 .view-product-catalog .views-field-out-of-stock {
     position: absolute;
-    top: 30%;
+    top: 20%;
     width: 100%;
     height: 50px;
     background-color: rgba(255, 255, 255, .75);
@@ -529,6 +509,95 @@ figure {
   display: none;
 }
 
+/* Product catalog "Filters & search" bar */
+#views-exposed-form-product-catalog-catalog-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-keyword-search {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-keyword-search .form-control {
+  width: 100%;
+  border-radius: 0.5rem;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-field-farmstand-available {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding-left: 0;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-field-farmstand-available .form-check-input {
+  position: static;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0.5rem 0 0;
+  cursor: pointer;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-field-farmstand-available .form-check-label {
+  margin: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-sort-bef-combine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-sort-bef-combine .form-label {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-item-sort-bef-combine .form-select {
+  border-radius: 0.5rem;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-actions {
+  margin: 0 0 0 auto;
+}
+
+#views-exposed-form-product-catalog-catalog-page .form-actions .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  #views-exposed-form-product-catalog-catalog-page .form-item-keyword-search,
+  #views-exposed-form-product-catalog-catalog-page .form-item-sort-bef-combine,
+  #views-exposed-form-product-catalog-catalog-page .form-actions {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  #views-exposed-form-product-catalog-catalog-page .form-item-sort-bef-combine {
+    justify-content: space-between;
+  }
+
+  #views-exposed-form-product-catalog-catalog-page .form-item-sort-bef-combine .form-select {
+    flex: 1;
+  }
+
+  #views-exposed-form-product-catalog-catalog-page .form-actions {
+    margin-left: 0;
+  }
+
+  #views-exposed-form-product-catalog-catalog-page .form-actions .btn {
+    width: 100%;
+  }
+}
+
 #block-views-block-tags-tag-block div > div:not(.contextual){
   display: inline-block;
 }
@@ -568,210 +637,6 @@ figure {
   margin-bottom: 30px;
 }
 
-/* Small devices (landscape phones, 576px and up)*/
-@media (min-width: 576px) {
-  .carousel-caption p {
-    font-size: 1.25rem;
-  }
-}
-
-/* Medium devices (tablets, 768px and up)*/
-@media (min-width: 768px) {
-  .carousel-caption p {
-    font-size: 1.75rem;
-  }
-}
-
-/* Large devices (desktops, 992px and up)*/
-@media (min-width: 992px) {
-  .carousel-caption p {
-    font-size: 2rem;
-  }
-}
-
-/* Extra large devices (large desktops, 1200px and up)*/
-@media (min-width: 1200px) {
-  .carousel-caption p {
-    font-size: 2.5em;
-  }
-}
-
-@media (max-width: 767px) {
-  .layout-sidebar-second {
-    margin-top: 80px;
-  }
-
-  .blog_section .agri_blog_image .agri_blog_date, .blog_section .agri_blog_image .agri_blog_topic {
-    width: 135px;
-    font-size: 14px;
-    height: 30px;
-    bottom: -15px;
-  }
-  .blog_section .agri_blog_image .agri_blog_date {
-    left: 15px;
-  }
-  .blog_section .agri_blog_image .agri_blog_topic {
-    right: 15px;
-  }
-
-  .agri_blog_content img {
-    width: 100%;
-  }
-
-  .agri_blog_content .author_message_box img {
-    width: auto;
-  }
-
-  .paragraph--type--bp-simple img {
-    width: 100%;
-  }
-}
-
-@media (max-width: 575px) {
-  .col-1, .col-2, .col-3, .col-4, .col-5, .col-6, .col-7, .col-8, .col-9, .col-10, .col-11, .col-12, .col, .col-auto, .col-sm-1, .col-sm-2, .col-sm-3, .col-sm-4, .col-sm-5, .col-sm-6, .col-sm-7, .col-sm-8, .col-sm-9, .col-sm-10, .col-sm-11, .col-sm-12, .col-sm, .col-sm-auto, .col-md-1, .col-md-2, .col-md-3, .col-md-4, .col-md-5, .col-md-6, .col-md-7, .col-md-8, .col-md-9, .col-md-10, .col-md-11, .col-md-12, .col-md, .col-md-auto, .col-lg-1, .col-lg-2, .col-lg-3, .col-lg-4, .col-lg-5, .col-lg-6, .col-lg-7, .col-lg-8, .col-lg-9, .col-lg-10, .col-lg-11, .col-lg-12, .col-lg, .col-lg-auto, .col-xl-1, .col-xl-2, .col-xl-3, .col-xl-4, .col-xl-5, .col-xl-6, .col-xl-7, .col-xl-8, .col-xl-9, .col-xl-10, .col-xl-11, .col-xl-12, .col-xl, .col-xl-auto {
-    padding-right: 5px;
-    padding-left: 5px;
-  }
-  .container {
-    padding-right: 5px;
-    padding-left: 5px;
-  }
-  .view-commerce-cart-form table {
-    font-size: .6rem;
-  }
-
-  .view-commerce-cart-form table div.images img {
-    width: 50px;
-    height: auto;
-  }
-  .featured-cta .carousel-caption {
-    bottom: 20px;
-  }
-}
-
-.blazy--field-media-image--large img {
-  width: 100%;
-  height: 100%;
-}
-
-.g-0, .no-gutters,
-.gx-0 {
-  --beo-gutter-x: 0;
-}
-
-.g-0, .no-gutters,
-.gy-0 {
-  --beo-gutter-y: 0;
-}
-
-.g-1,
-.gx-1 {
-  --beo-gutter-x: 0.25rem;
-}
-
-.g-1,
-.gy-1 {
-  --beo-gutter-y: 0.25rem;
-}
-
-.g-2,
-.gx-2 {
-  --beo-gutter-x: 0.5rem;
-}
-
-.g-2,
-.gy-2 {
-  --beo-gutter-y: 0.5rem;
-}
-
-.g-3,
-.gx-3 {
-  --beo-gutter-x: 1rem;
-}
-
-.g-3,
-.gy-3 {
-  --beo-gutter-y: 1rem;
-}
-
-.g-4,
-.gx-4 {
-  --beo-gutter-x: 1.5rem;
-}
-
-.g-4,
-.gy-4 {
-  --beo-gutter-y: 1.5rem;
-}
-
-.g-5,
-.gx-5 {
-  --beo-gutter-x: 3rem;
-}
-
-.g-5,
-.gy-5 {
-  --beo-gutter-y: 3rem;
-}
-
-.g-6,
-.gx-6 {
-  --beo-gutter-x: 4.5rem;
-}
-
-.g-6,
-.gy-6 {
-  --beo-gutter-y: 4.5rem;
-}
-
-.fs-1 {
-  font-size: calc(1.375rem + 1.5vw) !important;
-}
-
-.fs-2 {
-  font-size: calc(1.325rem + 0.9vw) !important;
-}
-
-.fs-3 {
-  font-size: calc(1.3rem + 0.6vw) !important;
-}
-
-.fs-4 {
-  font-size: calc(1.275rem + 0.3vw) !important;
-}
-
-.fs-5 {
-  font-size: 1.25rem !important;
-}
-
-.fs-6 {
-  font-size: 1rem !important;
-}
-
-.fs-md {
-  font-size: 1.125rem !important;
-}
-
-.fs-sm {
-  font-size: 0.875rem !important;
-}
-@media (min-width: 1200px) {
-  .fs-1 {
-    font-size: 2.5rem !important;
-  }
-
-  .fs-2 {
-    font-size: 2rem !important;
-  }
-
-  .fs-3 {
-    font-size: 1.75rem !important;
-  }
-
-  .fs-4 {
-    font-size: 1.5rem !important;
-  }
-}
 .bootstrap-basic-image-gallery .main-image img {
   width: 100%;
   height: auto;
@@ -779,6 +644,11 @@ figure {
 .bootstrap-basic-image-gallery .modal .carousel .item img {
   width: 100%;
   height: auto;
+}
+
+.carousel-caption p, .carousel-caption h1 {
+  font-size: 1.25rem;
+  color: white;
 }
 
 .accordion {
@@ -971,6 +841,43 @@ figure {
 .layout-container {
     margin: 0;
 }
+
+@media (max-width: 1199px) {
+  .index_v2.clv_main_wrapper .clv_right_header .clv_menu {
+    padding-right: 185px;
+  }
+  .slogan {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 991px) {
+  .index_v2.clv_main_wrapper .clv_right_header .clv_menu {
+    left: auto;
+    padding-right: 20px;
+  }
+  .clv_right_header .clv_menu .clv_menu_nav {
+    background-color: rgb(0,93,40);
+  }
+
+  .index_v2.clv_main_wrapper .clv_right_header .clv_menu .clv_menu_nav > ul > li:last-child > a {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .clv_logo img {
+    height: 105px;
+  }
+  .accordion-button {
+    padding: calc( var(--beo-accordion-btn-padding-y)/2 ) calc( var(--beo-accordion-btn-padding-x)/2 );
+  }
+
+  .view-product-catalog .views-field-out-of-stock {
+    top: 23%;
+  }
+}
+
+
 @media screen and (min-width: 38em) {
   .layout-container {
     margin: 0;
@@ -997,4 +904,500 @@ th.views-field-remove-button {
  {
     color: #fff;
     background-color: #1FA12E;
+}
+
+/* Small devices (landscape phones, 576px and up)*/
+@media (min-width: 576px) {
+  .carousel-caption p, .carousel-caption h1 {
+    font-size: 1.25rem;
+  }
+}
+
+/* Medium devices (tablets, 768px and up)*/
+@media (min-width: 768px) {
+  .carousel-caption p, .carousel-caption h1 {
+    font-size: 1.75rem;
+  }
+}
+
+/* Large devices (desktops, 992px and up)*/
+@media (min-width: 992px) {
+  .carousel-caption p, .carousel-caption h1 {
+    font-size: 2rem;
+  }
+}
+
+/* Extra large devices (large desktops, 1200px and up)*/
+@media (min-width: 1200px) {
+  .carousel-caption p, .carousel-caption h1 {
+    font-size: 2.5em;
+  }
+}
+
+@media (max-width: 767px) {
+  .layout-sidebar-second {
+    margin-top: 80px;
+  }
+
+  .blog_section .agri_blog_image .agri_blog_date, .blog_section .agri_blog_image .agri_blog_topic {
+    width: 135px;
+    font-size: 14px;
+    height: 30px;
+    bottom: -15px;
+  }
+  .blog_section .agri_blog_image .agri_blog_date {
+    left: 15px;
+  }
+  .blog_section .agri_blog_image .agri_blog_topic {
+    right: 15px;
+  }
+
+  .agri_blog_content img {
+    width: 100%;
+  }
+
+  .agri_blog_content .author_message_box img {
+    width: auto;
+  }
+
+  .paragraph--type--bp-simple img {
+    width: 100%;
+  }
+
+  .index_v2 main {
+    padding-top: 0px;
+  }
+
+  .view-product-catalog .views-field-out-of-stock {
+    top: 25%;
+  }
+  .index_v2.clv_main_wrapper .clv_right_header .clv_menu .clv_menu_nav > ul > li:last-child > a {
+    padding-right: 5px;
+  }
+}
+
+@media (max-width: 575px) {
+  .col-1, .col-2, .col-3, .col-4, .col-5, .col-6, .col-7, .col-8, .col-9, .col-10, .col-11, .col-12, .col, .col-auto, .col-sm-1, .col-sm-2, .col-sm-3, .col-sm-4, .col-sm-5, .col-sm-6, .col-sm-7, .col-sm-8, .col-sm-9, .col-sm-10, .col-sm-11, .col-sm-12, .col-sm, .col-sm-auto, .col-md-1, .col-md-2, .col-md-3, .col-md-4, .col-md-5, .col-md-6, .col-md-7, .col-md-8, .col-md-9, .col-md-10, .col-md-11, .col-md-12, .col-md, .col-md-auto, .col-lg-1, .col-lg-2, .col-lg-3, .col-lg-4, .col-lg-5, .col-lg-6, .col-lg-7, .col-lg-8, .col-lg-9, .col-lg-10, .col-lg-11, .col-lg-12, .col-lg, .col-lg-auto, .col-xl-1, .col-xl-2, .col-xl-3, .col-xl-4, .col-xl-5, .col-xl-6, .col-xl-7, .col-xl-8, .col-xl-9, .col-xl-10, .col-xl-11, .col-xl-12, .col-xl, .col-xl-auto {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+  .container {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+  .view-commerce-cart-form table {
+    font-size: .6rem;
+  }
+
+  .view-commerce-cart-form table div.images img {
+    width: 50px;
+    height: auto;
+  }
+  .featured-cta .carousel-caption {
+    bottom: 20px;
+  }
+
+  .view-product-catalog .views-field-out-of-stock {
+    top: 25%;
+  }
+
+}
+
+.field-media-image img {
+  width: 100%;
+  height: auto;
+}
+
+.g-0, .no-gutters,
+.gx-0 {
+  --beo-gutter-x: 0;
+}
+
+.g-0, .no-gutters,
+.gy-0 {
+  --beo-gutter-y: 0;
+}
+
+.g-1,
+.gx-1 {
+  --beo-gutter-x: 0.25rem;
+}
+
+.g-1,
+.gy-1 {
+  --beo-gutter-y: 0.25rem;
+}
+
+.g-2,
+.gx-2 {
+  --beo-gutter-x: 0.5rem;
+}
+
+.g-2,
+.gy-2 {
+  --beo-gutter-y: 0.5rem;
+}
+
+.g-3,
+.gx-3 {
+  --beo-gutter-x: 1rem;
+}
+
+.g-3,
+.gy-3 {
+  --beo-gutter-y: 1rem;
+}
+
+.g-4,
+.gx-4 {
+  --beo-gutter-x: 1.5rem;
+}
+
+.g-4,
+.gy-4 {
+  --beo-gutter-y: 1.5rem;
+}
+
+.g-5,
+.gx-5 {
+  --beo-gutter-x: 3rem;
+}
+
+.g-5,
+.gy-5 {
+  --beo-gutter-y: 3rem;
+}
+
+.g-6,
+.gx-6 {
+  --beo-gutter-x: 4.5rem;
+}
+
+.g-6,
+.gy-6 {
+  --beo-gutter-y: 4.5rem;
+}
+
+.fs-1 {
+  font-size: calc(1.375rem + 1.5vw) !important;
+}
+
+.fs-2 {
+  font-size: calc(1.325rem + 0.9vw) !important;
+}
+
+.fs-3 {
+  font-size: calc(1.3rem + 0.6vw) !important;
+}
+
+.fs-4 {
+  font-size: calc(1.275rem + 0.3vw) !important;
+}
+
+.fs-5 {
+  font-size: 1.25rem !important;
+}
+
+.fs-6 {
+  font-size: 1rem !important;
+}
+
+.fs-md {
+  font-size: 1.125rem !important;
+}
+
+.fs-sm {
+  font-size: 0.875rem !important;
+}
+@media (min-width: 1200px) {
+  .fs-1 {
+    font-size: 2.5rem !important;
+  }
+
+  .fs-2 {
+    font-size: 2rem !important;
+  }
+
+  .fs-3 {
+    font-size: 1.75rem !important;
+  }
+
+  .fs-4 {
+    font-size: 1.5rem !important;
+  }
+}
+
+/* Newsletter Modal — transparent dialog with visible close button */
+#NewsletterModal .modal-content {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#NewsletterModal .modal-header {
+  position: relative;
+  padding: 0;
+}
+
+#NewsletterModal .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-size: 1.25rem;
+  line-height: 1;
+  opacity: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: none;
+}
+
+#NewsletterModal .close:hover,
+#NewsletterModal .close:focus {
+  background: #222;
+  color: #fff;
+  opacity: 1;
+}
+
+/* =====================================================
+   Multi-level dropdown navigation
+   Adapted from ThemeForest template (no animations)
+   ===================================================== */
+
+/* Top-level list items */
+.clv_menu_nav > ul > li {
+  display: inline-block;
+  margin: 0px 7px;
+  padding: 14px 0px;
+  position: relative;
+}
+
+/* Top-level links */
+.clv_menu_nav > ul > li > a {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 400;
+  color: #ffffff;
+  padding: 5px 10px;
+  text-transform: capitalize;
+  position: relative;
+  font-family: 'Source Sans Pro', sans-serif;
+  text-decoration: none;
+}
+
+/* Underline indicator (static, no animation) */
+.clv_menu_nav > ul > li > a:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 10px;
+  width: 0%;
+  height: 2px;
+  background-color: #ffffff;
+}
+.clv_menu_nav > ul > li > a:hover:after,
+.clv_menu_nav > ul > li.menu-item--active-trail > a:after {
+  width: 60%;
+}
+.clv_menu_nav > ul > li > a:hover {
+  text-decoration: none;
+}
+
+/* Dropdown submenu — hidden by default */
+.clv_menu_nav > ul > li > ul {
+  position: absolute;
+  top: 100%;
+  left: -10px;
+  padding: 10px;
+  min-width: 180px;
+  background-color: #ffffff;
+  border-radius: 0px 0px 10px 10px;
+  border-bottom: 3px solid #1fa12e;
+  box-shadow: 0px 0px 30px 1px rgba(0, 0, 0, 0.12);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  list-style: none;
+  margin: 0;
+}
+
+/* Show submenu on hover */
+.clv_menu_nav > ul > li:hover > ul,
+.clv_menu_nav > ul > li:focus-within > ul {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Submenu items */
+.clv_menu_nav > ul > li > ul > li {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.clv_menu_nav > ul > li > ul > li > a {
+  color: #222222;
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 6px 10px;
+  text-transform: capitalize;
+  font-family: 'Source Sans Pro', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.clv_menu_nav > ul > li > ul > li > a:hover {
+  color: #1fa12e;
+  text-decoration: none;
+}
+.clv_menu_nav > ul > li > ul > li > a:after {
+  display: none;
+}
+
+/* Dropdown indicator arrow — rendered as a real span to avoid a:after conflicts */
+.clv_menu_nav > ul > li.has-children > .nav-arrow {
+  display: inline-block;
+  pointer-events: none; /* desktop: hover handles dropdown, arrow is decorative */
+}
+@media (max-width: 991px) {
+  .clv_menu_nav > ul > li.has-children > .nav-arrow {
+    pointer-events: auto; /* mobile: arrow is the tap target for accordion */
+  }
+}
+
+/* Mobile: accordion nav */
+@media (max-width: 991px) {
+  /* !important needed to beat style.css: .clv_right_header .clv_menu .clv_menu_nav > ul > li { display: block } */
+  .clv_menu_nav > ul > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 2px 0;
+  }
+
+  /* !important needed to beat style.css: .clv_right_header ... > ul > li > a { display: block } */
+  .clv_menu_nav > ul > li > a {
+    flex: 1;
+    padding: 8px 0;
+  }
+
+  /* Arrow is decorative only on mobile — always expanded */
+  .clv_menu_nav > ul > li > .nav-arrow {
+    color: #ffffff;
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* Submenus: always visible on mobile */
+  .clv_menu_nav > ul > li > ul {
+    display: block !important;
+    flex-basis: 100%;
+    position: static;
+    visibility: visible;
+    box-shadow: none;
+    border-bottom: none;
+    border-left: 3px solid #1fa12e;
+    border-radius: 0;
+    padding: 0 0 0 12px;
+    margin: 2px 0 6px;
+    min-width: 0;
+    list-style: none;
+  }
+}
+
+.fulfillment-status {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  margin: 0.5rem 0;
+}
+
+.fulfillment-status--farmstand {
+  background-color: #e7f2e2;
+  border: 1px solid var(--mca-green, #40a03a);
+  color: var(--mca-green-dark, #2f5e29);
+}
+
+.fulfillment-status--appointment {
+  background-color: #fbf0dc;
+  border: 1px solid var(--mca-amber, #c8902a);
+  color: #6b4d16;
+}
+
+/* Product detail tabs (feed products): style.css's legacy pill styling
+ * (`.product_detail_tab > ul > li > a`) gives inactive tabs a transparent
+ * background and no border, so next to the solid green active pill they
+ * read as plain text rather than other clickable tabs. Give every tab a
+ * visible outline so the whole row reads as one set of buttons (a
+ * segmented control), with the active one filled in. */
+.product_detail_tab .nav-link {
+  border: 1px solid #d7dbdd;
+  background-color: #f8f9fa;
+}
+.product_detail_tab .nav-link:hover,
+.product_detail_tab .nav-link:focus {
+  border-color: #1fa12e;
+  background-color: #e7f2e2;
+  color: #1fa12e;
+  text-decoration: none;
+}
+/* `.product_detail_tab > ul > li > a.active` (style.css) loses to
+ * Bootstrap's own `.nav-tabs .nav-link.active` on specificity, so restate
+ * it against the classes Bootstrap's tab JS actually toggles. */
+.product_detail_tab .nav-link.active {
+  color: #fff;
+  background-color: #1fa12e;
+  border-color: #1fa12e;
+}
+
+/* On mobile, style.css's own `.product_detail_tab > ul > li { width: 100%;
+ * display: block; }` (its @media (max-width: 767px) block, line ~10930)
+ * stacks each tab onto its own full-width row, one per row. That's the
+ * theme's original ThemeForest demo behavior, not something we added — but
+ * with 4 tabs (some with long labels, e.g. "More Information") it pushes
+ * the panel content down a full screen's worth before it's visible.
+ * Undo the full-width stacking so the tabs wrap onto as many rows as
+ * needed instead, the way Drupal core's own local-task tabs do, rather
+ * than either single-file stacking or a horizontally scrolling strip. */
+@media (max-width: 767px) {
+  .product_detail_tab .nav-tabs > .nav-item {
+    width: auto;
+    display: block;
+    margin: 0 10px 10px;
+  }
+  .product_detail_tab .nav-tabs > .nav-item:first-child {
+    margin-left: 0;
+  }
+}
+
+/* Field label display: "above" vs "inline".
+ * Stable9 (this theme's base) never implemented label_display the way
+ * Classy did — its field.html.twig only branches on "hidden", so "inline"
+ * silently rendered identically to "above". field.html.twig now emits the
+ * same field--label-inline/field__label/field__items hooks Classy used;
+ * this restores the actual side-by-side "Label: value" layout for them. */
+.field--label-inline .field__label,
+.field--label-inline .field__items {
+  float: left;
+  margin-bottom: 0;
+}
+.field--label-inline .field__label,
+.field--label-inline > .field__item,
+.field--label-inline .field__items {
+  padding-right: 0.5em;
+}
+.field--label-inline .field__label::after {
+  content: ":";
 }

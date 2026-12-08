@@ -1,0 +1,173 @@
+diff --git a/commerce_stripe.install b/commerce_stripe.install
+index ead238f..0203faf 100644
+--- a/commerce_stripe.install
++++ b/commerce_stripe.install
+@@ -222,3 +222,11 @@ function commerce_stripe_update_8107() {
+   $entity_type = \Drupal::entityTypeManager()->getDefinition('commerce_payment_method');
+   \Drupal::service('entity.bundle_plugin_installer')->installBundles($entity_type, ['commerce_stripe']);
+ }
++
++/**
++ * Install the customer ID field to existing stripe card payment methods.
++ */
++function commerce_stripe_update_8108() {
++  $entity_type = \Drupal::entityTypeManager()->getDefinition('commerce_payment_method');
++  \Drupal::service('entity.bundle_plugin_installer')->installBundles($entity_type, ['commerce_stripe', 'commerce_payment']);
++}
+diff --git a/commerce_stripe.module b/commerce_stripe.module
+index 3813237..5f9b501 100644
+--- a/commerce_stripe.module
++++ b/commerce_stripe.module
+@@ -254,3 +254,12 @@ function commerce_stripe_form_views_form_commerce_cart_form_default_alter(&$form
+     break;
+   }
+ }
++
++/**
++ * Implements hook_plugin_info_alter().
++ */
++function commerce_stripe_commerce_payment_method_type_info_alter(&$definitions) {
++  if (isset($definitions['credit_card'])) {
++    $definitions['credit_card']['class'] = 'Drupal\commerce_stripe\Plugin\Commerce\PaymentMethodType\LegacyCard';
++  }
++}
+diff --git a/src/EventSubscriber/OrderPaymentIntentSubscriber.php b/src/EventSubscriber/OrderPaymentIntentSubscriber.php
+index 029bfef..ccd112e 100644
+--- a/src/EventSubscriber/OrderPaymentIntentSubscriber.php
++++ b/src/EventSubscriber/OrderPaymentIntentSubscriber.php
+@@ -19,6 +19,7 @@ use Drupal\Core\DestructableInterface;
+ use Drupal\Core\Entity\EntityTypeManagerInterface;
+ use Drupal\Core\Password\PasswordGeneratorInterface;
+ use Psr\Log\LoggerInterface;
++use Stripe\Customer;
+ use Stripe\Exception\ApiErrorException;
+ use Stripe\PaymentIntent;
+ use Stripe\PaymentMethod;
+@@ -279,6 +280,23 @@ class OrderPaymentIntentSubscriber implements EventSubscriberInterface, Destruct
+             }
+           }
+         }
++        if ($plugin instanceof StripeInterface) {
++          /** @var \Drupal\commerce_payment\Entity\PaymentMethodInterface $payment_method */
++          $payment_method = $order->get('payment_method')->entity;
++          if ($payment_method !== NULL && $payment_method->hasField('stripe_customer_id') && !empty($payment_method->stripe_customer_id->value)) {
++            $customer = $event->getCustomer();
++            /** @var \Drupal\commerce_payment\Entity\PaymentMethodInterface $payment_method */
++            $remote_ids = $customer->get('commerce_remote_id');
++            // Only set a customer ID for this payment method on the user if the
++            // user doesn't already have one. Else you may break existing
++            // payment methods.
++            if (empty($remote_ids->getByProvider($payment_method->getPaymentGatewayId() . '|' . $payment_method->getPaymentGatewayMode()))) {
++              $remote_ids->setByProvider($payment_method->getPaymentGatewayId() . '|' . $payment_method->getPaymentGatewayMode(), $payment_method->stripe_customer_id->value);
++              $customer->save();
++            }
++            Customer::update($payment_method->stripe_customer_id->value, ['email' => $customer->getEmail()]);
++          }
++        }
+       }
+     }
+     catch (\Throwable $throwable) {
+diff --git a/src/Plugin/Commerce/PaymentGateway/Stripe.php b/src/Plugin/Commerce/PaymentGateway/Stripe.php
+index ae43e43..2237cee 100644
+--- a/src/Plugin/Commerce/PaymentGateway/Stripe.php
++++ b/src/Plugin/Commerce/PaymentGateway/Stripe.php
+@@ -539,7 +539,12 @@ class Stripe extends OnsitePaymentGatewayBase implements StripeInterface {
+       'capture_method' => 'automatic',
+     ];
+ 
+-    $customer_remote_id = $this->getRemoteCustomerId($order->getCustomer());
++    if ($payment_method->hasField('stripe_customer_id')) {
++      $customer_remote_id = $payment_method->stripe_customer_id->value ?? $this->getRemoteCustomerId($order->getCustomer());
++    }
++    else {
++      $customer_remote_id = $this->getRemoteCustomerId($order->getCustomer());
++    }
+     if (!empty($customer_remote_id)) {
+       $default_intent_attributes['customer'] = $customer_remote_id;
+     }
+@@ -590,6 +595,9 @@ class Stripe extends OnsitePaymentGatewayBase implements StripeInterface {
+     if ($owner && $owner->isAuthenticated()) {
+       $customer_id = $this->getRemoteCustomerId($owner);
+     }
++    $params = [
++      'payment_method' => $stripe_payment_method_id,
++    ];
+     try {
+       $stripe_payment_method = PaymentMethod::retrieve($stripe_payment_method_id);
+ 
+@@ -607,7 +615,7 @@ class Stripe extends OnsitePaymentGatewayBase implements StripeInterface {
+         $email = $owner->getEmail();
+       }
+       // If the user is authenticated, created a Stripe customer to attach the
+-      // payment method to.
++      // payment method to, and connect it to the user.
+       elseif ($owner && $owner->isAuthenticated()) {
+         $email = $owner->getEmail();
+         $customer = Customer::create([
+@@ -620,14 +628,23 @@ class Stripe extends OnsitePaymentGatewayBase implements StripeInterface {
+         $this->setRemoteCustomerId($owner, $customer_id);
+         $owner->save();
+       }
++      // If the user is anonymous, created a Stripe customer to attach the
++      // payment method to, then attach it. Later, if a user is created matching
++      // this Order, we can use that customer ID for the user.
+       else {
+         $email = NULL;
++        if ($payment_method->hasField('stripe_customer_id')) {
++          $customer = Customer::create($params);
++          $customer_id = $customer->id;
++          $payment_method->set('stripe_customer_id', $customer_id);
++        }
+       }
+ 
+-      if ($customer_id && $email) {
+-        $payment_method_data = [
+-          'email' => $email,
+-        ];
++      if ($customer_id) {
++        $payment_method_data = [];
++        if ($email) {
++          $payment_method_data['email'] = $email;
++        }
+         $billing_profile = $payment_method->getBillingProfile();
+         $formatted_address = $billing_profile ? $this->getFormattedAddress($billing_profile) : NULL;
+         if (!empty($formatted_address)) {
+diff --git a/src/Plugin/Commerce/PaymentMethodType/LegacyCard.php b/src/Plugin/Commerce/PaymentMethodType/LegacyCard.php
+new file mode 100644
+index 0000000..9434d78
+--- /dev/null
++++ b/src/Plugin/Commerce/PaymentMethodType/LegacyCard.php
+@@ -0,0 +1,33 @@
++<?php
++
++namespace Drupal\commerce_stripe\Plugin\Commerce\PaymentMethodType;
++
++use Drupal\entity\BundleFieldDefinition;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\commerce_payment\Plugin\Commerce\PaymentMethodType\CreditCard;
++use Drupal\commerce_payment\Attribute\CommercePaymentMethodType;
++
++/**
++ * Provides the credit card payment method type.
++ */
++#[CommercePaymentMethodType(
++  id: "credit_card",
++  label: new TranslatableMarkup('Credit card'),
++)]
++class LegacyCard extends CreditCard {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildFieldDefinitions() {
++    $fields = parent::buildFieldDefinitions();
++
++    $fields['stripe_customer_id'] = BundleFieldDefinition::create('string')
++      ->setLabel($this->t('Card Customer Id'))
++      ->setDescription($this->t('The remote customer ID for the card.'))
++      ->setSetting('max_length', 255);
++
++    return $fields;
++  }
++
++}

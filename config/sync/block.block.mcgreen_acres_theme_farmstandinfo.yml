@@ -1,0 +1,30 @@
+uuid: 9e45879d-011d-4db6-97fb-736931d74c3b
+langcode: en
+status: true
+dependencies:
+  module:
+    - block_visibility_groups
+    - mcgreen_acres_store
+    - system
+  theme:
+    - mcgreen_acres_theme
+id: mcgreen_acres_theme_farmstandinfo
+theme: mcgreen_acres_theme
+region: help
+weight: -12
+provider: null
+plugin: farmstand_info_block
+settings:
+  id: farmstand_info_block
+  label: 'Farm Stand Info'
+  label_display: '0'
+  provider: mcgreen_acres_store
+visibility:
+  condition_group:
+    id: condition_group
+    negate: false
+    block_visibility_group: ''
+  request_path:
+    id: request_path
+    negate: false
+    pages: /product

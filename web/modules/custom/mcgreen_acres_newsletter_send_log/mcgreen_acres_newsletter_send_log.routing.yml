@@ -1,0 +1,14 @@
+mcgreen_acres_newsletter_send_log.details:
+  path: '/node/{node}/simplenews/send-details'
+  defaults:
+    _form: '\Drupal\mcgreen_acres_newsletter_send_log\Form\SendDetailsForm'
+    _title_callback: '\Drupal\mcgreen_acres_newsletter_send_log\Form\SendDetailsForm::title'
+  requirements:
+    # Same audience as the issue's Newsletter tab.
+    _custom_access: '\Drupal\simplenews\Form\NodeTabForm::checkAccess'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+    parameters:
+      node:
+        type: entity:node
