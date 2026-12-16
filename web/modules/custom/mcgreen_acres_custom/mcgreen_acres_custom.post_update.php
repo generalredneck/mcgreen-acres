@@ -13,6 +13,7 @@ function mcgreen_acres_custom_post_update_subscribe_herd_share_waitlist() {
 
   // Post updates run before the config import on deploy, so create the list
   // here, from the exported config.
+  /** @var \Drupal\Core\Config\Entity\ConfigEntityStorageInterface $newsletters */
   $newsletters = $entity_type_manager->getStorage('simplenews_newsletter');
   if (!$newsletters->load('herd_share_waitlist')) {
     $data = \Drupal::service('config.storage.sync')->read('simplenews.newsletter.herd_share_waitlist');
@@ -33,6 +34,7 @@ function mcgreen_acres_custom_post_update_subscribe_herd_share_waitlist() {
       continue;
     }
     $existing = $subscribers->loadByProperties(['mail' => $mail]);
+    /** @var \Drupal\simplenews\SubscriberInterface $subscriber */
     $subscriber = reset($existing) ?: $subscribers->create(['mail' => $mail]);
     foreach (['field_first_name' => 'fname', 'field_last_name' => 'lname', 'field_phone' => 'phone'] as $field => $key) {
       if ($subscriber->get($field)->isEmpty() && !empty($data[$key])) {
