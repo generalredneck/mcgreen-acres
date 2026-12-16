@@ -1,0 +1,21 @@
+uuid: 799a052c-4c39-4539-a2fc-72a003d5cc44
+langcode: en
+status: true
+dependencies: {  }
+name: 'Herd Share Waitlist'
+id: herd_share_waitlist
+description: ''
+format: html
+priority: 3
+receipt: false
+from_name: 'McGreen Acres'
+subject: '[node:title]'
+from_address: info@mcgreenacres.com
+hyperlinks: true
+allowed_handlers:
+  0: '0'
+  simplenews_all: '0'
+new_account: none
+access: default
+reason: 'You are receiving this email because you joined our Herd Share wait list.'
+weight: 0
