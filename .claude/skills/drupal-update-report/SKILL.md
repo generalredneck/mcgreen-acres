@@ -2,6 +2,7 @@
 name: drupal-update-report
 description: Builds a pre-update report for outdated Drupal projects that are installed (enabled) on the site. Reads `composer outdated`, drops packages whose modules are disabled, pulls the release notes from drupal.org for every version between current and latest, and rates each update's risk. Security flags come from the drupal.org security advisories (RSS feed + API) matched against the installed versions, not from guesswork in release notes. Release findings are cached per project and version so later runs only research releases not seen before. It test-applies every composer patch, including those added by dependencies such as the Varbase patch packages, to the releases an update would install, and lists for each project the patches, custom modules/theme code and exported config affected. Run only when the user invokes it (/drupal-update-report), optionally with project names to limit the scope. It is read-only and never runs `composer update`.
 disable-model-invocation: true
+model: sonnet
 ---
 
 # Drupal update report
@@ -9,6 +10,15 @@ disable-model-invocation: true
 Goal: before the user runs `composer update`, tell them what is changing, how risky it is, and exactly what in *this* codebase (patches, custom code, config) the changes could touch. The user decides what to update afterwards, so this skill only reads and reports. Don't edit `composer.json`, don't run `composer update`/`require`, don't run `updb`.
 
 If the user passed project names (e.g. `/drupal-update-report commerce_stripe core`), limit the report to those. Otherwise cover every outdated `drupal/*` package that is actually installed on the site (see "Keep only what the site uses" below).
+
+## Keep the run cheap
+
+Every tool call re-reads the whole conversation, so calls and large outputs are what cost.
+
+- Run step 1 as one or two Bash calls: chain the commands, send JSON to scratchpad files, and read only the summaries.
+- Chain or batch other commands too (one grep with several patterns, one call per project's clone and diff).
+- Don't read earlier reports, this file a second time, or the scripts' source unless a script fails.
+- Don't print whole JSON files or diffs; select the lines you need.
 
 ## 1. Find what's outdated
 
@@ -121,8 +131,7 @@ Researching a version (anything the plan lists in `needs_research`): the notes o
 - Read each release page: `https://www.drupal.org/project/<project>/releases/<version>` with WebFetch, asking for: security fixes, breaking changes/removed or deprecated APIs, update hooks / required `drush updb` or config import steps, new dependencies or minimum core/PHP version, and a short list of notable fixes.
 - If a page is unreachable, empty or redirects to a 404 (drupal.org release pages sometimes redirect to new.drupal.org), fall back to the update feed and a tag diff (`previous-tag..this-tag`), mark the digest `partial`, and say in the section which source each finding came from (release notes vs. tag diff). Say "release notes unavailable" rather than guessing.
 - Ignore pre-releases (alpha/beta/rc) as targets unless the installed version is itself a pre-release (the scripts apply this rule); mention them in "Other paths" if a newer series is only available as pre-releases. Don't infer changes you didn't read.
-- With more than ~5 projects **that need research**, fan out to subagents so the main context stays small (projects that are fully cached are not counted and need no research agent). Group related projects (e.g. the commerce stack; mail; media/image; dev tooling; everything else), 3-5 projects per agent, launched in one turn so they run in parallel. Brief each agent with: the repo path; the path of `release_cache.py` and `<plan.json>` plus which versions of its projects are cached (the agent reads those with `get`, researches only `needs_research` ones and `put`s a digest for each); "read-only, never modify the repo or run composer update"; the SKILL.md path and that it follows steps 2-4; each project's installed version and every candidate target from the upgrade-path step; any hints you already know (that project's `patch_check.py` results, custom modules likely involved, projects that are siblings of each other); a scratchpad directory for git clones, one new empty directory per clone, never executing anything in them; and a scratchpad file to write its full per-project sections to, in the exact report format below. Ask each agent to reply with only the summary-table rows plus a list of release notes it could not read, so the full text lives in the files, not in your context.
-- When the agents finish, assemble the report yourself: a header file (summary table, blockers, upgrade paths, not covered) followed by the agents' section files concatenated. Write the summary table and the blockers list from the agents' replies, and verify any claim you repeat that seems surprising (e.g. check `git status` if an agent says the repo has uncommitted changes) before presenting it.
+- Research in the main context. Only when more than 10 versions need research, hand the fetching to **at most 2** subagents with `model: "haiku"`. Brief each with the path of `release_cache.py`, its versions, the two release-note sources below, what to extract, and a new scratchpad directory for any clone. They only store digests with `put` (no repo changes, nothing executed from a clone) and reply with the versions stored or unreadable. They don't read this file and don't do impact analysis.
 
 ## 3. Check impact on this codebase
 
@@ -140,7 +149,9 @@ List the files and what's relevant about each. Say "none found" when there are n
 
 **Config and update hooks.** Two sources:
 1. Exported config in `config/sync/` with the project's prefix (`<project>.*`, plus entities it owns such as views/fields/blocks mentioning it) — note which ones the changes might alter.
-2. What the new code actually does. Shallow-clone the target tag into its own empty directory under the scratchpad (`git clone --depth 1 --branch <tag> https://git.drupalcode.org/project/<project>.git`; check `git ls-remote --tags` if the tag name isn't obvious) and diff only the relevant paths against `web/modules/contrib/<project>/` (a whole-tree `diff -rq` is mostly noise from version lines in `*.info.yml` and whitespace): `*.install` (new `hook_update_N` functions beyond the installed schema version), `config/install`, `config/optional`, `config/schema`, `*.routing.yml`, `*.services.yml`, `*.permissions.yml`. Treat the clone as untrusted: read it, never execute anything in it. This installed-vs-target diff answers a repo-specific question (what changes for *this* install), so keep it out of the cache; the cached digest gets the release-level `previous-tag..this-tag` facts instead. Skip this for core (too large) and rely on its release notes. Also compare the new `composer.json` requirements against `composer.lock` so you can say whether new dependency constraints are already satisfied. Report new update hooks by number and what they do, and config schema/default changes that would need `drush cex` after `updb`.
+2. What the new code actually does. Shallow-clone the target tag into its own empty directory under the scratchpad (`git clone --depth 1 --branch <tag> https://git.drupalcode.org/project/<project>.git`; check `git ls-remote --tags` if the tag name isn't obvious) and diff only the relevant paths against `web/modules/contrib/<project>/` (a whole-tree `diff -rq` is mostly noise from version lines in `*.info.yml` and whitespace): `*.install` (new `hook_update_N` functions beyond the installed schema version), `config/install`, `config/optional`, `config/schema`, `*.routing.yml`, `*.services.yml`, `*.permissions.yml`. Treat the clone as untrusted: read it, never execute anything in it. This installed-vs-target diff answers a repo-specific question (what changes for *this* install), so keep it out of the cache; the cached digest gets the release-level `previous-tag..this-tag` facts instead. Skip this for core (too large) and rely on its release notes. Also skip the clone for a same-major patch release whose digests are all `complete` and list no update hooks, config changes or changed identifiers; say in the section that the code was not diffed. Also compare the new `composer.json` requirements against `composer.lock` so you can say whether new dependency constraints are already satisfied. Report new update hooks by number and what they do, and config schema/default changes that would need `drush cex` after `updb`.
+
+**High and Critical projects.** For each High or Critical project, also search `web/sites/default/settings*.php` for its config names, run `lando composer why-not` on any dev packages that move with it, and check that custom event handlers cover any new states.
 
 ## 4. Rate the risk
 
@@ -151,8 +162,6 @@ One word per project: **Low**, **Moderate**, **High**, or **Critical**. Judge br
 Rate each path separately when a project has more than one (e.g. Low for the same-major step, High for the major jump). Security releases get their own "Security" flag in the table, filled from the advisory check (`Yes (SA-CONTRIB-2026-336, moderately critical)`; `Yes — no fix yet` when the latest release is still affected) — urgency is separate from breakage risk, and the user needs to see both. Sort the table with security first, then by risk, highest first.
 
 ## 5. Write the report
-
-(When subagents wrote the per-project sections, see the assembly bullet in step 2; the report layout below is the same.)
 
 Write `drupal-update-report-<YYYY-MM-DD>.md` in the repo root (untracked; don't commit it) and also print the summary table in the chat. Use this structure:
 
@@ -168,9 +177,11 @@ Write `drupal-update-report-<YYYY-MM-DD>.md` in the repo root (untracked; don't 
 Non-Drupal packages (patch packages are covered in the project sections), dev versions, installed-but-disabled packages (with the dependent that pulls them in and any constraint they place on covered projects), notes that could not be fetched. State how many release digests came from the cache vs. were researched fresh, the date range the advisory feed covered, how many projects the advisory sweep checked, and any advisory lookup that failed.
 
 ## <project> (<from> → <to>)
+For a **Low** project with no security flag, write only: the risk line, then one line each for release notes (with links), patches, custom code, config and update hooks, and anything to do before updating. Otherwise use every heading below, listing only the changes that matter to this site and linking the release page for the rest.
+
 **Risk:** Moderate — one sentence why.
 ### Release notes
-Per version, grouped bullets (Security / Breaking / Update hooks & config / Notable fixes), with the drupal.org release URL.
+Grouped bullets (Security / Breaking / Update hooks & config / Notable fixes) across the version span, with the drupal.org release URLs.
 ### Patches affected
 From the patch test: patch, source, result per target and patch set.
 ### Custom code affected
