@@ -1,0 +1,43 @@
+{
+	"country_code": "KR",
+	"parents": [
+		"KR",
+		"28"
+	],
+	"locale": "ko",
+	"subdivisions": {
+		"Ganghwa-gun": {
+			"local_name": "강화군"
+		},
+		"Geomdan-gu": {
+			"local_name": "검단구"
+		},
+		"Gyeyang-gu": {
+			"local_name": "계양구"
+		},
+		"Namdong-gu": {
+			"local_name": "남동구"
+		},
+		"Michuhol-gu": {
+			"local_name": "미추홀구"
+		},
+		"Bupyeong-gu": {
+			"local_name": "부평구"
+		},
+		"Seohae-gu": {
+			"local_name": "서해구"
+		},
+		"Yeonsu-gu": {
+			"local_name": "연수구"
+		},
+		"Yeongjong-gu": {
+			"local_name": "영종구"
+		},
+		"Ongjin-gun": {
+			"local_name": "옹진군"
+		},
+		"Jemulpo-gu": {
+			"local_name": "제물포구"
+		}
+	}
+}

@@ -1,0 +1,6 @@
+admin_comment_form:
+  js:
+    js/commerce_log.admin-comment-form.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

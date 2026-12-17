@@ -1,0 +1,11 @@
+name: 'Easy Breadcrumb'
+type: module
+description: 'Provides configurable path based breadcrumbs.'
+package: 'Navigation'
+core_version_requirement: ^10.3 || ^11 || ^12
+configure: easy_breadcrumb.general_settings_form
+
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '2.0.13'
+project: 'easy_breadcrumb'
+datestamp: 1797024873

@@ -1,0 +1,13 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Crop API module.
+ */
+
+/**
+ * Implements hook_update_last_removed().
+ */
+function crop_update_last_removed() {
+  return 8005;
+}
