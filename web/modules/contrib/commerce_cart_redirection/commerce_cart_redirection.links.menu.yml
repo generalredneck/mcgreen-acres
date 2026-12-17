@@ -1,0 +1,6 @@
+commerce_cart_redirection.configuration:
+  title: 'Commerce Cart Redirection'
+  description: 'Redirect the user to cart, checkout or another url when they add matching products to their cart.'
+  route_name: 'entity.commerce_cart_redirection_rule.collection'
+  parent: 'commerce_order.configuration'
+  weight: 10

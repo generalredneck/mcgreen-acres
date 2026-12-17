@@ -1,0 +1,52 @@
+commerce_cart_redirection.rule.*:
+  type: config_entity
+  label: 'Cart redirection rule'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: label
+      label: 'Label'
+    weight:
+      type: integer
+      label: 'Weight'
+    conditions:
+      type: sequence
+      label: 'Conditions'
+      sequence:
+        type: mapping
+        label: 'Condition'
+        mapping:
+          plugin:
+            type: string
+            label: 'Plugin'
+          configuration:
+            type: commerce.commerce_condition.plugin.[%parent.plugin]
+            label: 'Plugin configuration'
+    condition_operator:
+      type: string
+      label: 'Condition operator'
+      constraints:
+        Choice:
+          - 'AND'
+          - 'OR'
+    redirect_target:
+      type: string
+      label: 'Redirect target'
+      constraints:
+        Choice:
+          - checkout
+          - cart
+          - other
+    redirect_custom_url:
+      type: string
+      label: 'Custom redirect URL'
+      constraints:
+        CommerceCartRedirectionCustomUrl: {}
+    button_text:
+      type: label
+      label: 'Replacement "Add to cart" button text'
+    clear_cart:
+      type: boolean
+      label: 'Clear cart before add'

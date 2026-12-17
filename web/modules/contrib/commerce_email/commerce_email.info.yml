@@ -1,0 +1,13 @@
+name: Commerce Email
+type: module
+description: 'Provides a UI for defining emails to send in response to various Drupal Commerce events.'
+package: Commerce (contrib)
+core_version_requirement: ^10.2 || ^11
+dependencies:
+  - commerce:commerce_order
+  - token:token
+
+# Information added by Drupal.org packaging script on 2026-12-11
+version: '8.x-1.8'
+project: 'commerce_email'
+datestamp: 1796994171

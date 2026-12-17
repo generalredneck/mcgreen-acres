@@ -1,0 +1,191 @@
+<?php
+
+/**
+ * @file
+ * Provides token-based name displays for users.
+ *
+ * @todo Add a 'view realname' permission enabled by default
+ * @todo Allow users to login with their real name
+ * @todo Disable the username field
+ */
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Hook\Attribute\ExtensionFileIsConverted;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\realname\Hook\RealnameHooks;
+use Drupal\user\Entity\User;
+
+/**
+ * @defgroup realname Real name API
+ */
+
+/**
+ * Implements hook_help().
+ */
+#[ExtensionFileIsConverted]
+#[LegacyHook]
+function realname_help($route_name, RouteMatchInterface $route_match) {
+  return \Drupal::service(RealnameHooks::class)->help($route_name, $route_match);
+}
+
+/**
+ * Implements hook_entity_extra_field_info().
+ */
+#[LegacyHook]
+function realname_entity_extra_field_info() {
+  return \Drupal::service(RealnameHooks::class)->entityExtraFieldInfo();
+}
+
+/**
+ * Implements hook_user_format_name_alter().
+ */
+#[LegacyHook]
+function realname_user_format_name_alter(&$name, AccountInterface $account) {
+  \Drupal::service(RealnameHooks::class)->userFormatNameAlter($name, $account);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_load().
+ */
+#[LegacyHook]
+function realname_user_load(array $accounts) {
+  \Drupal::service(RealnameHooks::class)->userLoad($accounts);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update().
+ */
+#[LegacyHook]
+function realname_user_update(EntityInterface $account) {
+  \Drupal::service(RealnameHooks::class)->userUpdate($account);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete().
+ */
+#[LegacyHook]
+function realname_user_delete(EntityInterface $account) {
+  \Drupal::service(RealnameHooks::class)->userDelete($account);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for user entities.
+ */
+#[LegacyHook]
+function realname_user_view(array &$build, EntityInterface $account, EntityViewDisplayInterface $display, $view_mode) {
+  \Drupal::service(RealnameHooks::class)->userView($build, $account, $display, $view_mode);
+}
+
+/**
+ * @addtogroup realname
+ * @{
+ */
+
+/**
+ * Loads a real name.
+ *
+ * @param Drupal\user\Entity\User $account
+ *   A user account object.
+ *
+ * @return mixed
+ *   The user's generated real name.
+ *
+ * @deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use
+ *   \Drupal\realname\RealnameRepository::load() instead.
+ *
+ * @see https://www.drupal.org/node/3647221
+ */
+function realname_load(User $account) {
+  @trigger_error('realname_load() is deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use \Drupal\realname\RealnameRepository::load() instead. See https://www.drupal.org/node/3647221', E_USER_DEPRECATED);
+  return \Drupal::service('realname.repository')->load($account);
+}
+
+/**
+ * Loads multiple real names.
+ *
+ * @param array $accounts
+ *   An array of user account objects keyed by user ID.
+ *
+ * @return array
+ *   An array of real names keyed by user ID.
+ *
+ * @deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use
+ *   \Drupal\realname\RealnameRepository::loadMultiple() instead.
+ *
+ * @see https://www.drupal.org/node/3647221
+ */
+function realname_load_multiple(array $accounts) {
+  @trigger_error('realname_load_multiple() is deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use \Drupal\realname\RealnameRepository::loadMultiple() instead. See https://www.drupal.org/node/3647221', E_USER_DEPRECATED);
+  return \Drupal::service('realname.repository')->loadMultiple($accounts);
+}
+
+/**
+ * Update the realname for a user account.
+ *
+ * @param Drupal\user\Entity\User $account
+ *   A user account object.
+ *
+ * @return string
+ *   A string with the real name.
+ *
+ * @deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use
+ *   \Drupal\realname\RealnameRepository::update() instead.
+ *
+ * @see https://www.drupal.org/node/3647221
+ */
+function realname_update(User $account) {
+  @trigger_error('realname_update() is deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use \Drupal\realname\RealnameRepository::update() instead. See https://www.drupal.org/node/3647221', E_USER_DEPRECATED);
+  return \Drupal::service('realname.repository')->update($account);
+}
+
+/**
+ * Delete a real name.
+ *
+ * @param int $uid
+ *   A user ID.
+ *
+ * @deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use
+ *   \Drupal\realname\RealnameRepository::delete() instead.
+ *
+ * @see https://www.drupal.org/node/3647221
+ */
+function realname_delete($uid) {
+  @trigger_error('realname_delete() is deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use \Drupal\realname\RealnameRepository::delete() instead. See https://www.drupal.org/node/3647221', E_USER_DEPRECATED);
+  \Drupal::service('realname.repository')->delete($uid);
+}
+
+/**
+ * Delete multiple real names.
+ *
+ * @param array $uids
+ *   An array of user IDs.
+ *
+ * @deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use
+ *   \Drupal\realname\RealnameRepository::deleteMultiple() instead.
+ *
+ * @see https://www.drupal.org/node/3647221
+ */
+function realname_delete_multiple(array $uids) {
+  @trigger_error('realname_delete_multiple() is deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use \Drupal\realname\RealnameRepository::deleteMultiple() instead. See https://www.drupal.org/node/3647221', E_USER_DEPRECATED);
+  \Drupal::service('realname.repository')->deleteMultiple($uids);
+}
+
+/**
+ * Delete all real names.
+ *
+ * @deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use
+ *   \Drupal\realname\RealnameRepository::deleteAll() instead.
+ *
+ * @see https://www.drupal.org/node/3647221
+ */
+function realname_delete_all() {
+  @trigger_error('realname_delete_all() is deprecated in realname:2.0.2 and is removed from realname:3.0.0. Use \Drupal\realname\RealnameRepository::deleteAll() instead. See https://www.drupal.org/node/3647221', E_USER_DEPRECATED);
+  \Drupal::service('realname.repository')->deleteAll();
+}
+
+/**
+ * @} End of "addtogroup realname".
+ */

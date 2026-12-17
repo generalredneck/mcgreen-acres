@@ -1,0 +1,19 @@
+services:
+  commerce_cart_redirection.rule_matcher:
+    class: Drupal\commerce_cart_redirection\RedirectionRuleMatcher
+    arguments: ['@entity_type.manager']
+  Drupal\commerce_cart_redirection\RedirectionRuleMatcherInterface: '@commerce_cart_redirection.rule_matcher'
+
+  logger.channel.commerce_cart_redirection:
+    parent: logger.channel_base
+    arguments: ['commerce_cart_redirection']
+
+  commerce_cart_redirection.cart_event_subscriber:
+    class: Drupal\commerce_cart_redirection\EventSubscriber\CommerceCartRedirectionSubscriber
+    arguments: ['@request_stack', '@router.route_provider', '@commerce_cart_redirection.rule_matcher', '@commerce_cart.cart_manager', '@token', '@event_dispatcher', '@logger.channel.commerce_cart_redirection']
+    tags:
+      - { name: event_subscriber }
+
+  Drupal\commerce_cart_redirection\Hook\Hooks:
+    class: Drupal\commerce_cart_redirection\Hook\Hooks
+    arguments: ['@commerce_cart_redirection.rule_matcher', '@entity_type.manager', '@token']

@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * @file
+ * Install, uninstall and update hooks for Commerce Cart Redirection.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_requirements().
+ */
+function commerce_cart_redirection_requirements($phase) {
+  $requirements = [];
+  // The 3.x settings are converted to a rule by a post update. They can
+  // linger, or come back, when they are still shipped by an install profile
+  // or sit in a config sync directory that was exported before the update.
+  if ($phase === 'runtime' && !\Drupal::config('commerce_cart_redirection.settings')->isNew()) {
+    $requirements['commerce_cart_redirection_legacy_settings'] = [
+      'title' => t('Commerce Cart Redirection'),
+      'value' => t('Legacy settings found'),
+      'description' => t('The <em>commerce_cart_redirection.settings</em> configuration from version 3.x exists but is no longer used. If database updates are pending, run them to convert it. Otherwise <a href=":url">create a redirection rule</a> to replace it, delete this configuration and remove it from your exported configuration or install profile.', [
+        ':url' => Url::fromRoute('entity.commerce_cart_redirection_rule.collection')->toString(),
+      ]),
+      // REQUIREMENT_WARNING, which is deprecated in Drupal 11.2 in favour
+      // of RequirementSeverity::Warning, which Drupal 10 does not have.
+      'severity' => 1,
+    ];
+  }
+  return $requirements;
+}
+
+/**
+ * Installs the cart redirection rule config entity type.
+ */
+function commerce_cart_redirection_update_40001() {
+  $update_manager = \Drupal::entityDefinitionUpdateManager();
+  // Sites that installed the module at 4.0.0 or later already have it.
+  if ($update_manager->getEntityType('commerce_cart_redirection_rule')) {
+    return t('The cart redirection rule entity type is already installed.');
+  }
+  $update_manager->installEntityType(\Drupal::entityTypeManager()->getDefinition('commerce_cart_redirection_rule'));
+  return t('Installed the cart redirection rule entity type.');
+}

@@ -1,0 +1,16 @@
+name: 'Commerce Cart Redirection'
+type: module
+description: 'Redirect to the cart, checkout or a custom URL when matching products are added to the cart'
+core_version_requirement: ^10.1 || ^11
+
+package: 'Commerce'
+configure: entity.commerce_cart_redirection_rule.collection
+dependencies:
+  - commerce:commerce
+  - commerce:commerce_product
+  - commerce:commerce_cart
+
+# Information added by Drupal.org packaging script on 2026-11-12
+version: '4.0.2'
+project: 'commerce_cart_redirection'
+datestamp: 1794445594
