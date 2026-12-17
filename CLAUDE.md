@@ -133,7 +133,7 @@ Use that context's page for everything (the tool's own `page` can't be changed a
 
 Version constraints in `composer.json` that hold a package back on purpose. Record the *why* here when adding a pin, and remove the entry when the pin is lifted.
 
-_None currently._
+- `drupal/better_exposed_filters` is required as `8.0.1 as 7.2.0`, an inline alias: `varbase_media` (10.1.x) requires `^7`, and the alias lets 8.x install anyway. It is also an exact pin, so newer 8.x releases are not picked up until the version in `composer.json` is edited. Remove the line once `varbase_media` allows `^8` (or is gone).
 
 ### Patches
 

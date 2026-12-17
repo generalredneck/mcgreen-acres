@@ -525,6 +525,9 @@ display:
               secondary_label: 'Advanced options'
               text_input_required: 'Select any filter and click on Apply to see results'
               text_input_required_format: basic_html
+              preserve_url_params: false
+              preserve_url_params_list: ''
+              custom_css_class: ''
             sort:
               plugin_id: default
               advanced:
@@ -535,6 +538,7 @@ display:
                 no_reset: false
                 collapsible: false
                 collapsible_label: 'Sort options'
+                hide_label: false
                 is_secondary: false
             filter:
               name:
@@ -955,6 +959,9 @@ display:
               secondary_label: 'Advanced options'
               text_input_required: 'Select any filter and click on Apply to see results'
               text_input_required_format: basic_html
+              preserve_url_params: false
+              preserve_url_params_list: ''
+              custom_css_class: ''
             sort:
               plugin_id: default
               advanced:
@@ -965,6 +972,7 @@ display:
                 no_reset: false
                 collapsible: false
                 collapsible_label: 'Sort options'
+                hide_label: false
                 is_secondary: false
             filter:
               name:
@@ -1262,6 +1270,9 @@ display:
               secondary_label: 'Advanced options'
               text_input_required: 'Select any filter and click on Apply to see results'
               text_input_required_format: basic_html
+              preserve_url_params: false
+              preserve_url_params_list: ''
+              custom_css_class: ''
             sort:
               plugin_id: default
               advanced:
@@ -1272,6 +1283,7 @@ display:
                 no_reset: false
                 collapsible: false
                 collapsible_label: 'Sort options'
+                hide_label: false
                 is_secondary: false
             filter:
               name:
@@ -1649,6 +1661,9 @@ display:
               secondary_label: 'Advanced options'
               text_input_required: 'Select any filter and click on Apply to see results'
               text_input_required_format: basic_html
+              preserve_url_params: false
+              preserve_url_params_list: ''
+              custom_css_class: ''
             sort:
               plugin_id: default
               advanced:
@@ -1659,6 +1674,7 @@ display:
                 no_reset: false
                 collapsible: false
                 collapsible_label: 'Sort options'
+                hide_label: false
                 is_secondary: false
             filter:
               name:
@@ -2099,6 +2115,9 @@ display:
               secondary_label: 'Advanced options'
               text_input_required: 'Select any filter and click on Apply to see results'
               text_input_required_format: basic_html
+              preserve_url_params: false
+              preserve_url_params_list: ''
+              custom_css_class: ''
             sort:
               plugin_id: default
               advanced:
@@ -2109,6 +2128,7 @@ display:
                 no_reset: false
                 collapsible: false
                 collapsible_label: 'Sort options'
+                hide_label: false
                 is_secondary: false
             filter:
               name:
