@@ -50,6 +50,15 @@ function herd_share_theme() {
  * Implements hook_mail().
  */
 function herd_share_mail($key, &$message, $params) {
+  if ($key === 'request') {
+    $message['subject'] = t('Please sign your McGreen Acres herd share paperwork');
+    $message['body'][] = t('Hi @name,', ['@name' => $params['name']]);
+    $message['body'][] = t('Your herd share needs a signed Agistment Agreement and Bill of Sale. You can read and sign both online here:');
+    $message['body'][] = $params['url'];
+    $message['body'][] = t('Log in with this email address. If you need a password, you can get one here:');
+    $message['body'][] = $params['password_url'];
+    $message['body'][] = t('Thank you, McGreen Acres');
+  }
   if ($key === 'signed') {
     $message['subject'] = t('Herd share paperwork to countersign: @name', ['@name' => $params['name']]);
     $message['body'][] = t('@name signed their herd share paperwork online. Countersign it here:', ['@name' => $params['name']]);

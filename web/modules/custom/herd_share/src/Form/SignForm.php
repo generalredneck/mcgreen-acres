@@ -108,12 +108,6 @@ class SignForm extends FormBase {
       ];
     }
 
-    // The waiver gets its own, prominent acknowledgment.
-    $form['waiver'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('<strong>I have read section 9 (Assumption of Risk and Waiver of Claims) and section 10 (Indemnification). I understand that raw milk may contain harmful pathogens and that I am giving up legal rights.</strong>'),
-      '#required' => TRUE,
-    ];
     $form['consent'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('I agree to the Bovine Agistment Agreement, including Exhibit A, and the Bovine Bill of Sale, and I agree to sign them electronically. My typed name is my signature.'),
@@ -167,7 +161,7 @@ class SignForm extends FormBase {
     $this->herdShare->sign($subscription, $owner, [
       'IP address' => $request->getClientIp(),
       'Browser' => mb_substr((string) $request->headers->get('User-Agent'), 0, 200),
-      'Acknowledged' => 'Waiver and indemnification; consent to sign electronically',
+      'Acknowledged' => 'Consent to sign electronically',
     ]);
 
     $site_mail = $this->config('system.site')->get('mail');

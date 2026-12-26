@@ -4,6 +4,7 @@ namespace Drupal\herd_share;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Drupal\commerce_product\Entity\ProductInterface;
 use Drupal\commerce_product\Entity\ProductVariationInterface;
 use Drupal\commerce_recurring\Entity\SubscriptionInterface;
 use Drupal\Component\Datetime\TimeInterface;
@@ -13,6 +14,7 @@ use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RendererInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\file\FileInterface;
 use Drupal\file\FileRepositoryInterface;
@@ -244,6 +246,41 @@ class HerdShareService {
   }
 
   /**
+   * A document as it looks once both have signed, with made-up details.
+   */
+  public function renderExample(string $type): string {
+    $products = $this->entityTypeManager->getStorage('commerce_product')
+      ->loadByProperties(['uuid' => self::PRODUCT_UUID]);
+    $product = reset($products);
+    $variation = $product instanceof ProductInterface ? $product->getDefaultVariation() : NULL;
+    if (!$variation) {
+      throw new \RuntimeException('The herd share product has no variation.');
+    }
+    // Never saved: it only carries the price and share count to the template.
+    $subscription = $this->entityTypeManager->getStorage('commerce_subscription')->create([
+      'type' => 'product_variation',
+      'purchased_entity' => $variation,
+      'quantity' => 2,
+      'unit_price' => $variation->getPrice(),
+    ]);
+    assert($subscription instanceof SubscriptionInterface);
+    $now = $this->time->getRequestTime();
+    $html = $this->renderHtml($type, $subscription, [
+      'name' => 'Jane Example',
+      'address_line1' => '123 Sample Street',
+      'address_line2' => 'Red Oak, TX 75154',
+      'email' => 'jane@example.com',
+      'phone' => '(555) 555-0100',
+    ], $now);
+    $banner = '<body><div style="text-align: center; color: #c00; font-weight: bold; font-size: 14pt;">EXAMPLE ONLY - NOT A SIGNED DOCUMENT</div>';
+    return str_replace(
+      ['<body>', '<!--agister:signature-->', '<!--agister:date-->', '<!--agister:name-->'],
+      [$banner, '/s/ Farm Example', $this->dateFormatter->format($now, 'custom', 'n/j/Y'), 'Farm Example'],
+      $html,
+    );
+  }
+
+  /**
    * Turns a rendered page into a PDF.
    */
   public function toPdf(string $html): string {
@@ -276,11 +313,7 @@ class HerdShareService {
       'Account email' => $subscription->getCustomer()->getEmail(),
       'Signed at' => $this->dateFormatter->format($now, 'custom', 'n/j/Y g:i:s a T'),
     ];
-    $rows = '';
-    foreach ($record as $label => $value) {
-      $rows .= '<tr><td>' . htmlspecialchars($label) . ':</td><td>' . htmlspecialchars((string) $value) . '</td></tr>';
-    }
-    $trail = '<div class="page-break"><h2>Electronic signature record</h2><table>' . $rows . '<!--agister:record--></table></div></body>';
+    $trail = '<div class="page-break"><h2>Electronic signature record</h2><table>' . $this->recordRows('Member', $record) . '<!--agister:record--></table></div></body>';
 
     foreach (array_keys(self::DOCUMENTS) as $type) {
       $html = str_replace('</body>', $trail, $this->renderHtml($type, $subscription, $owner, $now));
@@ -303,10 +336,15 @@ class HerdShareService {
    * The PDF is rebuilt from the stored wording, never from the current
    * template.
    */
-  public function countersign(HerdShareDocument $document, string $name, int $account_id): void {
+  public function countersign(HerdShareDocument $document, string $name, AccountInterface $account, array $record): void {
     $now = $this->time->getRequestTime();
     $date = $this->dateFormatter->format($now, 'custom', 'n/j/Y');
     $safe = htmlspecialchars($name);
+    $record += [
+      'Signed by' => $name,
+      'Account email' => $account->getEmail(),
+      'Signed at' => $this->dateFormatter->format($now, 'custom', 'n/j/Y g:i:s a T'),
+    ];
     // Never mark a document countersigned without a place for the signature.
     if (!str_contains($document->get('html')->value, '<!--agister:signature-->')) {
       throw new \LogicException('Document ' . $document->id() . ' has no signature line for McGreen Acres.');
@@ -322,16 +360,29 @@ class HerdShareService {
         "/s/ $safe",
         $date,
         $safe,
-        "<tr><td>Countersigned by:</td><td>$safe</td></tr><tr><td>Countersigned at:</td><td>" . $this->dateFormatter->format($now, 'custom', 'n/j/Y g:i:s a T') . '</td></tr>',
+        $this->recordRows('McGreen Acres', $record),
       ],
       $document->get('html')->value,
     );
     $document
       ->set('html', $html)
       ->set('countersigned', $now)
-      ->set('countersigned_by', $account_id)
+      ->set('countersigned_by', $account->id())
+      // The member's details stay at the top level of the record.
+      ->set('record', json_encode((json_decode((string) $document->get('record')->value, TRUE) ?: []) + ['Countersignature' => $record]))
       ->set('file', $this->savePdf($html, (int) $document->get('uid')->target_id, $document->get('doc_type')->value))
       ->save();
+  }
+
+  /**
+   * Table rows for one party on the signature record page.
+   */
+  protected function recordRows(string $party, array $record): string {
+    $rows = '<tr><th colspan="2">' . htmlspecialchars($party) . '</th></tr>';
+    foreach ($record as $label => $value) {
+      $rows .= '<tr><td>' . htmlspecialchars($label) . ':</td><td>' . htmlspecialchars((string) $value) . '</td></tr>';
+    }
+    return $rows;
   }
 
   /**

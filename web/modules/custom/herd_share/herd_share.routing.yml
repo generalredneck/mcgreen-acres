@@ -45,6 +45,25 @@ herd_share.overview:
   requirements:
     _permission: 'administer herd share paperwork'
 
+herd_share.example:
+  path: '/admin/commerce/herd-share/example/{type}'
+  defaults:
+    _controller: '\Drupal\herd_share\Controller\PaperworkController::example'
+  requirements:
+    _permission: 'administer herd share paperwork'
+    type: agreement|bill_of_sale
+
+herd_share.request:
+  path: '/admin/commerce/herd-share/request/{commerce_subscription}'
+  defaults:
+    _form: '\Drupal\herd_share\Form\RequestForm'
+    _title: 'Email a signing request'
+  requirements:
+    _permission: 'administer herd share paperwork'
+    commerce_subscription: \d+
+  options:
+    _admin_route: TRUE
+
 herd_share.countersign:
   path: '/admin/commerce/herd-share/countersign/{commerce_subscription}'
   defaults:

@@ -74,10 +74,23 @@ class PaperworkController extends ControllerBase {
    */
   public function copy(UserInterface $user, SubscriptionInterface $commerce_subscription, string $type) {
     $html = $this->herdShare->renderHtml($type, $commerce_subscription, $this->herdShare->getOwnerDetails($commerce_subscription));
-    $name = str_replace('_', '-', $type) . '.pdf';
+    return $this->pdf($html, str_replace('_', '-', $type));
+  }
+
+  /**
+   * A filled-out example to look at or show a member.
+   */
+  public function example(string $type) {
+    return $this->pdf($this->herdShare->renderExample($type), 'example-' . str_replace('_', '-', $type));
+  }
+
+  /**
+   * Shows a page as a PDF in the browser.
+   */
+  protected function pdf(string $html, string $name): Response {
     return new Response($this->herdShare->toPdf($html), 200, [
       'Content-Type' => 'application/pdf',
-      'Content-Disposition' => "inline; filename=\"$name\"",
+      'Content-Disposition' => "inline; filename=\"$name.pdf\"",
       'Cache-Control' => 'private, no-store',
     ]);
   }
@@ -176,6 +189,12 @@ class PaperworkController extends ControllerBase {
           'url' => Url::fromRoute('herd_share.countersign', ['commerce_subscription' => $subscription->id()]),
         ];
       }
+      if ($status === 'missing') {
+        $links['request'] = [
+          'title' => $this->t('Email signing request'),
+          'url' => Url::fromRoute('herd_share.request', ['commerce_subscription' => $subscription->id()]),
+        ];
+      }
       $links['view'] = [
         'title' => $this->t('Documents'),
         'url' => Url::fromRoute('herd_share.member', ['user' => $user->id()]),
@@ -193,24 +212,58 @@ class PaperworkController extends ControllerBase {
           $user->getEmail(),
           $this->shares($subscription),
           $this->statusLabel($status),
+          $this->requested($subscription),
           ['data' => ['#type' => 'operations', '#links' => $links]],
         ],
       ];
     }
     usort($rows, fn ($a, $b) => $a['sort'] <=> $b['sort']);
+    $examples = [];
+    foreach (HerdShareService::DOCUMENTS as $type => $label) {
+      $examples[] = Link::createFromRoute(
+        $this->t('@document, filled out', ['@document' => $label]),
+        'herd_share.example',
+        ['type' => $type],
+        ['attributes' => ['target' => '_blank']],
+      )->toRenderable();
+    }
     return [
       '#cache' => ['max-age' => 0],
-      '#type' => 'table',
-      '#header' => [
-        $this->t('Member'),
-        $this->t('Email'),
-        $this->t('Shares'),
-        $this->t('Paperwork'),
-        $this->t('Actions'),
+      'link' => [
+        '#type' => 'item',
+        '#title' => $this->t('Signing link to send members'),
+        '#plain_text' => Url::fromRoute('herd_share.paperwork')->setAbsolute()->toString(),
+        '#description' => $this->t('The same link works for everyone. They log in and see only their own paperwork.'),
+        // Only forms default this, and theming warns without it.
+        '#description_display' => 'after',
       ],
-      '#rows' => array_column($rows, 'data'),
-      '#empty' => $this->t('No open herd shares.'),
+      'examples' => [
+        '#theme' => 'item_list',
+        '#title' => $this->t('Examples'),
+        '#items' => $examples,
+      ],
+      'members' => [
+        '#type' => 'table',
+        '#header' => [
+          $this->t('Member'),
+          $this->t('Email'),
+          $this->t('Shares'),
+          $this->t('Paperwork'),
+          $this->t('Last asked'),
+          $this->t('Actions'),
+        ],
+        '#rows' => array_column($rows, 'data'),
+        '#empty' => $this->t('No open herd shares.'),
+      ],
     ];
+  }
+
+  /**
+   * When a member was last emailed about a subscription.
+   */
+  protected function requested(SubscriptionInterface $subscription): string {
+    $time = $this->state()->get('herd_share.requested.' . $subscription->id());
+    return $time ? $this->dateFormatter->format($time, 'custom', 'n/j/Y') : '';
   }
 
   /**

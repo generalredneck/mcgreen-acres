@@ -62,6 +62,11 @@ class CountersignForm extends FormBase {
       '#title' => $this->t('Read what the member signed'),
       '#items' => $links,
     ];
+    $form['consent'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('I agree to sign these documents electronically for McGreen Acres. My typed name is my signature.'),
+      '#required' => TRUE,
+    ];
     $form['name'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Sign for McGreen Acres by typing your full name'),
@@ -78,8 +83,14 @@ class CountersignForm extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $subscription = \Drupal::entityTypeManager()->getStorage('commerce_subscription')->load($form_state->get('subscription_id'));
+    $request = $this->getRequest();
+    $record = [
+      'IP address' => $request->getClientIp(),
+      'Browser' => mb_substr((string) $request->headers->get('User-Agent'), 0, 200),
+      'Acknowledged' => 'Consent to sign electronically',
+    ];
     foreach ($this->waiting($subscription) as $document) {
-      $this->herdShare->countersign($document, trim($form_state->getValue('name')), (int) $this->currentUser()->id());
+      $this->herdShare->countersign($document, trim($form_state->getValue('name')), $this->currentUser(), $record);
     }
     $this->messenger()->addStatus($this->t('Countersigned.'));
     $form_state->setRedirect('herd_share.overview');
