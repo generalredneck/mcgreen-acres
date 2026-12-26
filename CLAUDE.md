@@ -37,7 +37,7 @@ PHP syntax check: `composer.json` script `lint`. CI also runs `phpcs` and `phpst
 - Config: `config/sync/`; dev-only config is split in `config_split.config_split.dev.yml`. `.env` is not committed.
 - Theme: `web/themes/custom/mcgreen_acres_theme/` (based on `stable9`, plain CSS/JS, no build). Don't edit `mcgreen_acres_theme.old/`. Admin theme: `default_admin`.
 - Custom modules in `web/modules/custom/` (details in `docs/modules.md`, read it before changing one):
-  - Store and checkout: `mcgreen_acres_store`, `mcgreen_subscription_payment`, `mcgreen_by_weight_orders`, `mcgreen_order_payment`, `mcgreen_square_sync`, `mcgreen_acres_quick_stock`, `sales_chart`, `commerce_receipt_on_payment`, `custom_commerce_tip`, `custom_commerce_login_pane`
+  - Store and checkout: `mcgreen_acres_store`, `mcgreen_subscription_payment`, `mcgreen_by_weight_orders`, `mcgreen_order_payment`, `mcgreen_square_sync`, `mcgreen_acres_quick_stock`, `herd_share`, `sales_chart`, `commerce_receipt_on_payment`, `custom_commerce_tip`, `custom_commerce_login_pane`
   - Newsletter: `mcgreen_acres_newsletter_segments`, `mcgreen_acres_newsletter_send_log`, `mcgreen_acres_newsletter_history`, `custom_commerce_simplenews_checkout`, `simplenews_stats_unsubscribe`
   - Forms and other: `mcgreen_cut_sheet`, `mcgreen_webform_network_check`, `mcgreen_acres_custom`, `custom_user_tokens`, `custom_mailer_timeout`, `juicer_capture`, `duplicate_modal_block`
 - SEO/content work (untracked, repo root): `content-drafts/`, `mcgreenacres-seo-audit-v2.md`, `mockups/`.

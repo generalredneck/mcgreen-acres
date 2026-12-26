@@ -1,0 +1,74 @@
+herd_share.paperwork:
+  path: '/herd-share/paperwork'
+  defaults:
+    _controller: '\Drupal\herd_share\Controller\PaperworkController::mine'
+    _title: 'Herd share paperwork'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+herd_share.member:
+  path: '/user/{user}/herd-share'
+  defaults:
+    _controller: '\Drupal\herd_share\Controller\PaperworkController::member'
+    _title: 'Herd share paperwork'
+  requirements:
+    _custom_access: '\Drupal\herd_share\Controller\PaperworkController::memberAccess'
+    user: \d+
+
+herd_share.copy:
+  path: '/user/{user}/herd-share/{commerce_subscription}/print/{type}'
+  defaults:
+    _controller: '\Drupal\herd_share\Controller\PaperworkController::copy'
+  requirements:
+    _custom_access: '\Drupal\herd_share\Controller\PaperworkController::copyAccess'
+    user: \d+
+    commerce_subscription: \d+
+    type: agreement|bill_of_sale
+  options:
+    no_cache: TRUE
+
+herd_share.sign:
+  path: '/user/{user}/herd-share/{commerce_subscription}/sign'
+  defaults:
+    _form: '\Drupal\herd_share\Form\SignForm'
+    _title: 'Sign your herd share paperwork'
+  requirements:
+    _custom_access: '\Drupal\herd_share\Form\SignForm::access'
+    user: \d+
+    commerce_subscription: \d+
+
+herd_share.overview:
+  path: '/admin/commerce/herd-share'
+  defaults:
+    _controller: '\Drupal\herd_share\Controller\PaperworkController::overview'
+    _title: 'Herd share paperwork'
+  requirements:
+    _permission: 'administer herd share paperwork'
+
+herd_share.countersign:
+  path: '/admin/commerce/herd-share/countersign/{commerce_subscription}'
+  defaults:
+    _form: '\Drupal\herd_share\Form\CountersignForm'
+    _title: 'Countersign herd share paperwork'
+  requirements:
+    _permission: 'administer herd share paperwork'
+    commerce_subscription: \d+
+
+herd_share.upload:
+  path: '/admin/commerce/herd-share/upload/{user}'
+  defaults:
+    _form: '\Drupal\herd_share\Form\UploadForm'
+    _title: 'Upload a signed copy'
+  requirements:
+    _permission: 'administer herd share paperwork'
+    user: \d+
+  options:
+    _admin_route: TRUE
+
+herd_share.settings:
+  path: '/admin/commerce/herd-share/settings'
+  defaults:
+    _form: '\Drupal\herd_share\Form\SettingsForm'
+    _title: 'Herd details'
+  requirements:
+    _permission: 'administer herd share paperwork'

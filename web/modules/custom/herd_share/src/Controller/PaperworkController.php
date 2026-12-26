@@ -1,0 +1,234 @@
+<?php
+
+namespace Drupal\herd_share\Controller;
+
+use Drupal\commerce_recurring\Entity\SubscriptionInterface;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Link;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\file\FileInterface;
+use Drupal\herd_share\HerdShareService;
+use Drupal\user\UserInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * The member's paperwork page, the staff list and the pre-filled copies.
+ */
+class PaperworkController extends ControllerBase {
+
+  public function __construct(
+    protected HerdShareService $herdShare,
+    protected DateFormatterInterface $dateFormatter,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    return new static(
+      $container->get('herd_share.agreement_service'),
+      $container->get('date.formatter'),
+    );
+  }
+
+  /**
+   * Sends the current user to their own page, for links in email.
+   */
+  public function mine() {
+    $user = $this->entityTypeManager()->getStorage('user')->load($this->currentUser()->id());
+    if (!$this->herdShare->getOpenSubscriptions($user) && !$this->herdShare->getDocuments((int) $user->id())) {
+      $this->messenger()->addStatus($this->t('There is no herd share paperwork on your account yet.'));
+      return $this->redirect('entity.user.canonical', ['user' => $user->id()]);
+    }
+    return $this->redirect('herd_share.member', ['user' => $user->id()]);
+  }
+
+  /**
+   * Access to a member's page: the member or staff, when there is something.
+   */
+  public function memberAccess(UserInterface $user, AccountInterface $account) {
+    $staff = $account->hasPermission('administer herd share paperwork');
+    $own = (int) $account->id() === (int) $user->id();
+    $relevant = ($staff || $own) && ($this->herdShare->getOpenSubscriptions($user) || $this->herdShare->getDocuments((int) $user->id()));
+    return AccessResult::allowedIf($relevant)
+      ->cachePerUser()
+      ->addCacheTags(['commerce_subscription_list', 'herd_share_document_list']);
+  }
+
+  /**
+   * Access to a pre-filled copy.
+   */
+  public function copyAccess(UserInterface $user, SubscriptionInterface $commerce_subscription, AccountInterface $account) {
+    $allowed = (int) $commerce_subscription->getCustomerId() === (int) $user->id()
+      && $this->herdShare->isHerdShare($commerce_subscription)
+      && ((int) $account->id() === (int) $user->id() || $account->hasPermission('administer herd share paperwork'));
+    return AccessResult::allowedIf($allowed)->setCacheMaxAge(0);
+  }
+
+  /**
+   * A pre-filled, unsigned PDF to print.
+   */
+  public function copy(UserInterface $user, SubscriptionInterface $commerce_subscription, string $type) {
+    $html = $this->herdShare->renderHtml($type, $commerce_subscription, $this->herdShare->getOwnerDetails($commerce_subscription));
+    $name = str_replace('_', '-', $type) . '.pdf';
+    return new Response($this->herdShare->toPdf($html), 200, [
+      'Content-Type' => 'application/pdf',
+      'Content-Disposition' => "inline; filename=\"$name\"",
+      'Cache-Control' => 'private, no-store',
+    ]);
+  }
+
+  /**
+   * A member's paperwork.
+   */
+  public function member(UserInterface $user) {
+    $staff = $this->currentUser()->hasPermission('administer herd share paperwork');
+    $own = (int) $this->currentUser()->id() === (int) $user->id();
+    $rows = [];
+    foreach ($this->herdShare->getOpenSubscriptions($user) as $subscription) {
+      $status = $this->herdShare->getStatus($subscription);
+      $links = [];
+      $route = ['user' => $user->id(), 'commerce_subscription' => $subscription->id()];
+      if ($status === 'missing' && $own) {
+        $links['sign'] = [
+          'title' => $this->t('Review and sign online'),
+          'url' => Url::fromRoute('herd_share.sign', $route),
+        ];
+      }
+      if ($status !== 'complete') {
+        foreach (HerdShareService::DOCUMENTS as $type => $label) {
+          $links[$type] = [
+            'title' => $this->t('Print @document', ['@document' => $label]),
+            'url' => Url::fromRoute('herd_share.copy', $route + ['type' => $type]),
+          ];
+        }
+      }
+      $rows[] = [
+        $this->shares($subscription),
+        $this->statusLabel($status),
+        ['data' => ['#type' => 'operations', '#links' => $links]],
+      ];
+    }
+
+    $files = [];
+    foreach ($this->herdShare->getDocuments((int) $user->id()) as $document) {
+      $file = $document->get('file')->entity;
+      if (!$file instanceof FileInterface) {
+        continue;
+      }
+      $type = $document->get('doc_type')->value;
+      $signed = $document->get('signed')->value;
+      $files[] = [
+        Link::fromTextAndUrl(
+          HerdShareService::DOCUMENTS[$type] ?? $this->t('Agreement and Bill of Sale'),
+          Url::fromUri(\Drupal::service('file_url_generator')->generateAbsoluteString($file->getFileUri())),
+        ),
+        $signed ? $this->dateFormatter->format($signed, 'custom', 'n/j/Y') : '',
+        $document->isComplete() ? $this->t('Signed by both') : $this->t('Waiting for McGreen Acres to countersign'),
+      ];
+    }
+
+    $build = [
+      '#cache' => ['max-age' => 0],
+      'todo' => [
+        '#type' => 'table',
+        '#caption' => $this->t('Your herd shares'),
+        '#header' => [$this->t('Shares'), $this->t('Paperwork'), $this->t('Actions')],
+        '#rows' => $rows,
+        '#empty' => $this->t('No active herd share.'),
+      ],
+      'files' => [
+        '#type' => 'table',
+        '#caption' => $this->t('Signed documents'),
+        '#header' => [$this->t('Document'), $this->t('Signed'), $this->t('Status')],
+        '#rows' => $files,
+        '#empty' => $this->t('Nothing on file yet.'),
+      ],
+    ];
+    if ($staff) {
+      $build['upload'] = [
+        '#type' => 'link',
+        '#title' => $this->t('Upload a signed copy'),
+        '#url' => Url::fromRoute('herd_share.upload', ['user' => $user->id()]),
+        '#attributes' => ['class' => ['button']],
+      ];
+    }
+    return $build;
+  }
+
+  /**
+   * Every open herd share and where its paperwork stands.
+   */
+  public function overview() {
+    $rows = [];
+    $order = ['countersign' => 0, 'missing' => 1, 'complete' => 2];
+    foreach ($this->herdShare->getOpenSubscriptions() as $subscription) {
+      $user = $subscription->getCustomer();
+      $status = $this->herdShare->getStatus($subscription);
+      $links = [];
+      if ($status === 'countersign') {
+        $links['countersign'] = [
+          'title' => $this->t('Countersign'),
+          'url' => Url::fromRoute('herd_share.countersign', ['commerce_subscription' => $subscription->id()]),
+        ];
+      }
+      $links['view'] = [
+        'title' => $this->t('Documents'),
+        'url' => Url::fromRoute('herd_share.member', ['user' => $user->id()]),
+      ];
+      $links['upload'] = [
+        'title' => $this->t('Upload signed copy'),
+        'url' => Url::fromRoute('herd_share.upload', ['user' => $user->id()], [
+          'query' => ['subscription' => $subscription->id()],
+        ]),
+      ];
+      $rows[] = [
+        'sort' => $order[$status],
+        'data' => [
+          $user->getDisplayName(),
+          $user->getEmail(),
+          $this->shares($subscription),
+          $this->statusLabel($status),
+          ['data' => ['#type' => 'operations', '#links' => $links]],
+        ],
+      ];
+    }
+    usort($rows, fn ($a, $b) => $a['sort'] <=> $b['sort']);
+    return [
+      '#cache' => ['max-age' => 0],
+      '#type' => 'table',
+      '#header' => [
+        $this->t('Member'),
+        $this->t('Email'),
+        $this->t('Shares'),
+        $this->t('Paperwork'),
+        $this->t('Actions'),
+      ],
+      '#rows' => array_column($rows, 'data'),
+      '#empty' => $this->t('No open herd shares.'),
+    ];
+  }
+
+  /**
+   * The share count of a subscription.
+   */
+  protected function shares(SubscriptionInterface $subscription): int {
+    return (int) ceil((float) $subscription->getQuantity());
+  }
+
+  /**
+   * A status in words.
+   */
+  protected function statusLabel(string $status) {
+    return match ($status) {
+      'missing' => $this->t('Not signed'),
+      'countersign' => $this->t('Needs countersignature'),
+      'complete' => $this->t('Complete'),
+    };
+  }
+
+}

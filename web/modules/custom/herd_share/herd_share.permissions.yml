@@ -1,0 +1,4 @@
+administer herd share paperwork:
+  title: 'Administer herd share paperwork'
+  description: 'See every member''s paperwork, upload scanned copies, countersign and change the herd details.'
+  restrict access: true

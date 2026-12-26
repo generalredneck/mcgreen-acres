@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <title>Bovine Agistment Agreement</title>
   <style>
+    /* An unfilled blank must be wide enough to write in. */
+    .blank {
+      width: 1.5in;
+    }
     /* === Legal Agreement Style === */
     @page {
         margin: .5in; /* Sets all four margins to 1 inch */
@@ -13,9 +17,8 @@
       font-size: 12pt;
       color: #000;
       background-color: #fff;
-      width: 8.5in;
       margin: 0 auto;
-      max-width: 100%;
+      max-width: 7.5in;
       line-height: 1.6;
     }
     .field {
@@ -41,32 +44,28 @@
       margin: 0.5em 0;
     }
 
+    .signature-block,
+    .signature-party {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
     .signature-block {
       margin-top: 2em;
+      page-break-inside: avoid;
     }
-    .signature-block td {
+    .signature-party td {
       vertical-align: bottom;
-      min-height:.5in;
-    }
-    .signature-center-column {
-      width: 2em;
-    }
-
-    .signature-date-label {
-      text-align: right;
-      padding-right: 1in;
-    }
-    .signature-person-label {
-      width: 80px;
-    }
-    .inline-signature-line {
-      width: 2.75in;
-      height: .5in;
+      height: .42in;
+      line-height: 1.2;
     }
     .signature-line {
       border-bottom: 1px solid #000;
       text-align: center;
-      padding-top: 0.2em;
+    }
+    .signature-party .signature-label {
+      height: auto;
+      vertical-align: top;
     }
 
     .exhibit h2 {
@@ -89,11 +88,6 @@
       break-before: always; /* Modern syntax */
       page-break-before: always; /* Legacy support */
     }
-    @media print {
-      body {
-        width: 100%;
-      }
-    }
 
   </style>
 </head>
@@ -102,8 +96,8 @@
   <h1>Bovine Agistment Agreement</h1>
 
   <p>
-    THIS AGREEMENT, made this <span class="field">{{ agreement_date }}</span> day of <span class="field">{{ agreement_month }}</span>, <span class="field">{{ agreement_year }}</span>, by and between
-    McGreen Acres LLC (“Agister”) and <span class="field">{{ owner_name }}</span> (“Owner”) is a boarding contract.
+    THIS AGREEMENT, made this <span class="field">{% if agreement_date %}{{ agreement_date }}{% else %}<span style="display: inline-block; width: .6in;">&nbsp;</span>{% endif %}</span> day of <span class="field">{% if agreement_month %}{{ agreement_month }}{% else %}<span style="display: inline-block; width: 1.4in;">&nbsp;</span>{% endif %}</span>, <span class="field">{% if agreement_year %}{{ agreement_year }}{% else %}<span style="display: inline-block; width: .8in;">&nbsp;</span>{% endif %}</span>, by and between
+    McGreen Acres LLC (“Agister”) and <span class="field">{% if owner_name %}{{ owner_name }}{% else %}<span style="display: inline-block; width: 2.5in;">&nbsp;</span>{% endif %}</span> (“Owner”) is a boarding contract.
   </p>
 
   <h2>Recitals</h2>
@@ -114,7 +108,7 @@
   </p>
   <p>
     Agister has agreed to provide care and boarding for the Herd at the Dairy Facilities for a fee of
-    <span class="field">{{ price_per_share_text }}</span> per month per share on behalf of the Owner (together with all other Herd
+    <span class="field">{{ price_per_share_text }}</span> per month per share, on behalf of the Owner (together with all other Herd
     Owners also entering into a similar agreement with Agister).
   </p>
   <p>The parties agree as follows:</p>
@@ -156,7 +150,7 @@
       <ol>
         <li>
           As evidenced by the document attached hereto and titled Bovine Bill of Sale, Owner
-          has purchased <span class="field">{{ shares }}</span> share(s) in the Herd at <span class="field">{{ herd_share_fee_text }}</span> per share.
+          has purchased <span class="field">{% if shares %}{{ shares }}{% else %}<span style="display: inline-block; width: .8in;">&nbsp;</span>{% endif %}</span> share(s) in the Herd at <span class="field">{{ herd_share_fee_text }}</span> per share.
         </li>
         <li>
           Owner expressly disclaims any ownership rights to any calves that may be born into
@@ -170,7 +164,7 @@
       <u>Boarding Fees.</u>
       <ol>
         <li>
-          Owner shall pay to Agister a monthly care and boarding fee of <span class="field">{{ price_per_share }}</span> per share,
+          Owner shall pay to Agister a monthly care and boarding fee of <span class="field">{{ price_per_share_text }}</span> per share,
           owned by Owner. The first month’s fee is to be paid with the execution of this
           Agreement, and Owner agrees s/he is thereafter responsible for paying the fee each month when milk shares
           are picked up, and even if milk shares are not picked up. The date that milk shares are picked up will be set
@@ -263,6 +257,20 @@
       <u>Ownership.</u>
       <ol>
         <li>
+          Owner agrees that ownership in the Herd does not entitle Owner to any rights in real
+          or personal property owned by the Agister or Farm.
+        </li>
+        <li>
+          Owner and Owner’s immediate family may visit the Dairy Facilities where the Herd
+          is boarded by prior appointment only and agrees that s/he may only visit the Dairy Facilities under the
+          supervision, and with the express permission of the Agister.
+        </li>
+      </ol>
+    </li>
+    <li>
+      <u>Owner’s Assumption of Risk and Waiver of Claims.</u>
+      <ol>
+        <li>
           Owner understands and acknowledges that raw milk may contain harmful pathogens
           and that its consumption is not recommended by the Centers for Disease Control (CDC), the Food and Drug
           Administration (FDA), and the Texas Department of State Health Services. Owner agrees to educate
@@ -292,7 +300,7 @@
       other Herd Owners against any and all demands, claims, liabilities, suits, actions, causes of action, etc. for
       any injury, illness, death, loss, costs, or damage that arises out of or relates in any way to (1) any handling,
       consumption, or use of any milk produced by the Herd after it has been retrieved or otherwise obtained by
-      Owner, (2) the visit of any person that Owner brings to or visit Agister’s premises or any premises where the
+      Owner, (2) the visit of any person that Owner brings to or causes to visit Agister’s premises or any premises where the
       Herd is located, and/or (3) any failure on the part of Owner to comply with the terms of this Agreement or with
       any rules, procedures, directions, orders, etc. of Agister that are authorized or permitted by this Agreement.
     </li>
@@ -330,12 +338,12 @@
       </ol>
     </li>
     <li>
-      <u>First Right of Refusal.</u> This Agreement may be terminated by either party upon written
-      notice served by email or by mail to the email address or street address of each party to the Agreement. Such
-      notice shall be given not less than thirty (30) calendar days prior to the date of termination unless caused by
-      catastrophic loss of Herd animals or due to acts of God, and in such case, notice shall be as soon as
-      practicable. Notice shall be given in writing by mail or email to the address of each party provided in this
-      Agreement and shall expressly state the date that termination is effective.
+      <u>First Right of Refusal.</u> Upon written notice of termination of this Agreement by Owner,
+      Agister has the first right of refusal to purchase Owner’s shares at the price that Owner initially paid Agister
+      for such shares, such option to expire if not exercised by Agister within ten (10) days of the date that notice
+      of termination of this Agreement is provided by Owner. Agister’s failure or decision not to exercise this
+      option shall not constitute a waiver of Agister’s rights to exercise the same option in other Herd Agreements
+      or Herd Transfer Agreements.
       <p class="page-break"></p>
     </li>
     <li>
@@ -377,51 +385,36 @@ effective on the date or dates described above.</p>
 
   <!-- Continue additional sections as needed -->
 
-  <table class="signature-block" cellspacing="0" cellpadding="0">
+  <table class="signature-block">
     <tr>
-      <td colspan=2 class="signature-line">&nbsp;</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td colspan=2 class="signature-line"></td>
-    </tr>
-    <tr>
-      <td class="signature-person-label">For Agister</td>
-      <td class="signature-date-label">Date</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td class="signature-person-label">Owner</td>
-      <td class="signature-date-label">Date</td>
-    </tr>
-    <tr>
-      <td>Print Name:</td>
-      <td class="inline-signature-line signature-line"></td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td>Print Name:</td>
-      <td class="inline-signature-line signature-line">{{ owner_name }}</td>
-    </tr>
-    <tr>
-      <td>Address:</td>
-      <td class="inline-signature-line signature-line">2414 Westmoreland Rd</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td>Address:</td>
-      <td class="inline-signature-line signature-line">{{ owner_address_line1 }}</td>
-    </tr>
-    <tr>
-      <td>&nbsp;</td>
-      <td class="inline-signature-line signature-line">Red Oak, TX 75154</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td>&nbsp;</td>
-      <td class="inline-signature-line signature-line">{{ owner_address_line2 }}</td>
-    </tr>
-    <tr>
-      <td>Email Address:</td>
-      <td class="inline-signature-line signature-line">mcgreenacres@gmail.com</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td>Email Address:</td>
-      <td class="inline-signature-line signature-line">{{ owner_email }}</td>
+      <td style="width: 48%; vertical-align: top;">
+        <table class="signature-party">
+          <colgroup><col style="width: .95in;"><col style="width: 1.6in;"><col style="width: .95in;"></colgroup>
+          <tr><td class="signature-line" colspan="2">{{ agister_signature }}&nbsp;</td><td class="signature-line">{{ agister_date }}&nbsp;</td></tr>
+          <tr><td class="signature-label" colspan="2">For Agister</td><td class="signature-label">Date</td></tr>
+          <tr><td>Print Name:</td><td class="signature-line" colspan="2">{{ agister_name }}&nbsp;</td></tr>
+          <tr><td>Address:</td><td class="signature-line" colspan="2">2414 Westmoreland Rd&nbsp;</td></tr>
+          <tr><td></td><td class="signature-line" colspan="2">Red Oak, TX 75154&nbsp;</td></tr>
+          <tr><td>Email Address:</td><td class="signature-line" colspan="2">mcgreenacres@gmail.com&nbsp;</td></tr>
+        </table>
+      </td>
+      <td style="width: 4%;"></td>
+      <td style="width: 48%; vertical-align: top;">
+        <table class="signature-party">
+          <colgroup><col style="width: .95in;"><col style="width: 1.6in;"><col style="width: .95in;"></colgroup>
+          <tr><td class="signature-line" colspan="2">{{ owner_signature }}&nbsp;</td><td class="signature-line">{{ owner_signature_date }}&nbsp;</td></tr>
+          <tr><td class="signature-label" colspan="2">Owner</td><td class="signature-label">Date</td></tr>
+          <tr><td>Print Name:</td><td class="signature-line" colspan="2">{{ owner_name }}&nbsp;</td></tr>
+          <tr><td>Address:</td><td class="signature-line" colspan="2">{{ owner_address_line1 }}&nbsp;</td></tr>
+          <tr><td></td><td class="signature-line" colspan="2">{{ owner_address_line2 }}&nbsp;</td></tr>
+          <tr><td>Email Address:</td><td class="signature-line" colspan="2">{{ owner_email }}&nbsp;</td></tr>
+        </table>
+      </td>
     </tr>
   </table>
 
   <div class="exhibit page-break">
-    <h2>Exhibit A: <b>Farm Operating Standards and Herd Health Protocols</b></h2>
+    <h2>Exhibit A<br><b>Farm Operating Standards and Herd Health Protocols</b></h2>
     <p>Agister hereby agrees to operate McGreen Acres, located at 2414 Westmoreland Road, Red Oak, TX 75154
     (the “Farm”), under the general standards below, which are subject to change:</p>
     <ol>
@@ -460,25 +453,25 @@ effective on the date or dates described above.</p>
         If provisions within Exhibit A are not met, it will not constitute a breach of contract.
       </li>
     </ol>
-  <table class="signature-block" cellspacing="0" cellpadding="0">
+  <table class="signature-block">
     <tr>
-      <td colspan=2 class="signature-line">&nbsp;</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td colspan=2 class="signature-line"></td>
-    </tr>
-    <tr>
-      <td class="signature-person-label">For Agister</td>
-      <td class="signature-date-label">Date</td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td class="signature-person-label">Owner</td>
-      <td class="signature-date-label">Date</td>
-    </tr>
-    <tr>
-      <td> Print Name:</td>
-      <td class="inline-signature-line signature-line"></td>
-      <td class="signature-center-column">&nbsp;</td>
-      <td> Print Name:</td>
-      <td class="inline-signature-line signature-line">{{ owner_name }}</td>
+      <td style="width: 48%; vertical-align: top;">
+        <table class="signature-party">
+          <colgroup><col style="width: .95in;"><col style="width: 1.6in;"><col style="width: .95in;"></colgroup>
+          <tr><td class="signature-line" colspan="2">{{ agister_signature }}&nbsp;</td><td class="signature-line">{{ agister_date }}&nbsp;</td></tr>
+          <tr><td class="signature-label" colspan="2">For Agister</td><td class="signature-label">Date</td></tr>
+          <tr><td>Print Name:</td><td class="signature-line" colspan="2">{{ agister_name }}&nbsp;</td></tr>
+        </table>
+      </td>
+      <td style="width: 4%;"></td>
+      <td style="width: 48%; vertical-align: top;">
+        <table class="signature-party">
+          <colgroup><col style="width: .95in;"><col style="width: 1.6in;"><col style="width: .95in;"></colgroup>
+          <tr><td class="signature-line" colspan="2">{{ owner_signature }}&nbsp;</td><td class="signature-line">{{ owner_signature_date }}&nbsp;</td></tr>
+          <tr><td class="signature-label" colspan="2">Owner</td><td class="signature-label">Date</td></tr>
+          <tr><td>Print Name:</td><td class="signature-line" colspan="2">{{ owner_name }}&nbsp;</td></tr>
+        </table>
+      </td>
     </tr>
   </table>
   </div>

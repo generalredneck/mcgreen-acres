@@ -1,0 +1,16 @@
+herd_share.member:
+  title: 'Herd share paperwork'
+  route_name: herd_share.member
+  base_route: entity.user.canonical
+  weight: 20
+
+herd_share.overview:
+  title: 'Members'
+  route_name: herd_share.overview
+  base_route: herd_share.overview
+
+herd_share.settings:
+  title: 'Herd details'
+  route_name: herd_share.settings
+  base_route: herd_share.overview
+  weight: 10

@@ -1,0 +1,5 @@
+herd_share.overview:
+  title: 'Herd share paperwork'
+  description: 'Who has signed, scanned copies and herd details.'
+  route_name: herd_share.overview
+  parent: commerce.admin_commerce

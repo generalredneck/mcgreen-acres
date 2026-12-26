@@ -1,5 +1,9 @@
 name: Herd Share
 type: module
-description: Provides herd share agreement functionality.
-core_version_requirement: ^9 || ^10 || ^11
-package: Custom
+description: 'Herd share paperwork: pre-filled printing, online signing and scanned copies.'
+core_version_requirement: ^11 || ^12
+package: 'McGreen Acres'
+dependencies:
+  - commerce_recurring:commerce_recurring
+  - drupal:file
+  - drupal:user

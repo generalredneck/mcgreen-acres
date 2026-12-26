@@ -2,29 +2,57 @@
 
 /**
  * @file
- * Herd Share module file.
+ * Herd share paperwork.
  */
 
 /**
  * Implements hook_theme().
  */
 function herd_share_theme() {
+  $variables = array_fill_keys([
+    'agreement_date',
+    'agreement_month',
+    'agreement_year',
+    'owner_name',
+    'owner_address_line1',
+    'owner_address_line2',
+    'owner_email',
+    'owner_phone',
+    'shares',
+    'price_per_share_text',
+    'herd_share_fee_text',
+    'purchase_total_words',
+    'purchase_total',
+    'total_shares',
+    'total_shares_words',
+    'cow_count',
+    'cow_count_words',
+    'farm_phone',
+    'owner_signature',
+    'owner_signature_date',
+    'agister_signature',
+    'agister_date',
+    'agister_name',
+  ], NULL);
   return [
-    'herd-share-agreement' => [
-      'variables' => [
-        'agreement_date' => NULL,
-        'agreement_month' => NULL,
-        'agreement_year' => NULL,
-        'owner_name' => NULL,
-        'shares' => NULL,
-        'price_per_share' => NULL,
-        'price_per_share_text' => NULL,
-        'herd_share_fee_text' => NULL,
-        'owner_address_line1' => NULL,
-        'owner_address_line2' => NULL,
-        'owner_email' => NULL,
-      ],
+    'herd_share_agreement' => [
+      'variables' => $variables,
       'template' => 'herd-share-agreement',
     ],
+    'herd_share_bill_of_sale' => [
+      'variables' => $variables,
+      'template' => 'herd-share-bill-of-sale',
+    ],
   ];
+}
+
+/**
+ * Implements hook_mail().
+ */
+function herd_share_mail($key, &$message, $params) {
+  if ($key === 'signed') {
+    $message['subject'] = t('Herd share paperwork to countersign: @name', ['@name' => $params['name']]);
+    $message['body'][] = t('@name signed their herd share paperwork online. Countersign it here:', ['@name' => $params['name']]);
+    $message['body'][] = $params['url'];
+  }
 }

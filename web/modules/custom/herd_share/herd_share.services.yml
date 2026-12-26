@@ -1,4 +1,4 @@
 services:
   herd_share.agreement_service:
     class: Drupal\herd_share\HerdShareService
-    arguments: []
+    arguments: ['@entity_type.manager', '@renderer', '@state', '@date.formatter', '@datetime.time', '@file.repository', '@file_system']

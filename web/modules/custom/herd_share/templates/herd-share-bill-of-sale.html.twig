@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bovine Bill of Sale</title>
+  <style>
+    @page { margin: .6in .75in; }
+    body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.2; color: #000; }
+    h1, h2 { text-align: center; font-size: 12pt; margin: 0; }
+    h1 { text-decoration: underline; text-transform: uppercase; }
+    p { text-align: justify; margin: .6em 0; }
+    .indent { margin-left: .5in; margin-right: .5in; }
+    .field { border-bottom: 1px solid #000; }
+    table { width: 100%; border-collapse: collapse; page-break-inside: avoid; }
+    td.line { width: 45%; border-bottom: 1px solid #000; height: .27in; vertical-align: bottom; }
+    td.gap { width: 10%; }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <h1>Bovine Bill of Sale</h1>
+  <h2>of an Undivided Interest in a Herd</h2>
+
+  <p>McGreen Acres LLC (“Seller”), whose address is 2414 Westmoreland Road, Red Oak, TX 75154, for
+  valuable consideration of the sum of <span class="field">{{ purchase_total_words }}</span> (<span class="field">${{ purchase_total }}</span>), at the cost of {{ herd_share_fee_text }} per share, received upon execution of this instrument by <span class="field">{% if owner_name %}{{ owner_name }}{% else %}<span style="display: inline-block; width: 2.5in;">&nbsp;</span>{% endif %}</span>
+  (“Buyer”), has bargained and sold, and hereby does sell, grant, and convey unto the Buyer the following
+  property, goods and chattels:</p>
+
+  <p class="indent">An undivided interest in a herd of cows (“Herd”) representing an ownership interest in
+  <span class="field">{{ shares }}</span> shares out of a total number of <span class="field">{{ total_shares_words }}</span> (<span class="field">{{ total_shares }}</span>) shares in the Herd. The
+  Herd is located at 2414 Westmoreland Road, Red Oak, TX 75154. The Herd currently
+  consists of {{ cow_count_words }} ({{ cow_count }}) {{ cow_count == 1 ? 'cow' : 'cows' }} and any increases or replacements. Cows may be culled or removed
+  from the Herd when such removal or culling is deemed necessary in the sole discretion of
+  the Seller.</p>
+
+  <p>Seller sells to Buyer the described undivided interest in the Herd.</p>
+
+  <p>Seller warrants that at time of sale, Seller has full legal and equitable ownership of the Herd interest and that
+  the Herd is not subject to any liens or security interests (recorded or unrecorded) of any lender or other third
+  party.</p>
+
+  <p>Buyer’s interest in the Herd includes a share of the weekly milk production from the Herd. The amount of milk
+  production attributable to Buyer’s undivided interest shall be an amount that is equivalent to Buyer’s
+  percentage ownership interest in the Herd. This percentage is based on the Herd’s historical and projected milk
+  production. For example, if the Herd produces 4 gallons of milk per week, and Buyer owns 14% of the Herd,
+  then Buyer is entitled to 14% of the 4 gallons of milk produced by the Herd for that week.</p>
+
+  <p>Should Buyer wish to sell his/her interest in the Herd, Seller has the first right of refusal to purchase Buyer’s
+  interest at the price that Buyer initially paid Seller for such interest. Should Seller not exercise its first right of
+  refusal, any transfer of Buyer’s interest can only occur with Seller’s approval, which shall not be unreasonably
+  withheld.</p>
+
+  <p>Risk of loss concerning the Herd Shares sold under this Agreement will pass from Seller to Buyer upon the
+  signing of this Agreement. Seller shall not be liable to Buyer for any loss of or damage to the Herd.</p>
+
+  <p>This Agreement shall be construed exclusively in accordance with the laws of the State of Texas.</p>
+
+  <p>The receipt and sufficiency of this Agreement is hereby acknowledged.</p>
+
+  <p>IN WITNESS whereof Seller has executed this Bill of Sale this <span class="field">{% if agreement_date %}{{ agreement_date }}{% else %}<span style="display: inline-block; width: 0.5in;">&nbsp;</span>{% endif %}</span> day of <span class="field">{{ agreement_month ?: '                    ' }}</span>, <span class="field">{{ agreement_year ?: '          ' }}</span>.</p>
+
+  <table>
+    <tr><td class="line">{{ owner_signature }}&nbsp;</td><td class="gap"></td><td class="line">{{ agister_signature }}&nbsp;</td></tr>
+    <tr><td>Buyer’s Signature</td><td></td><td>Seller’s Signature</td></tr>
+    <tr><td class="line">{{ owner_phone }}&nbsp;</td><td></td><td class="line">{{ farm_phone }}&nbsp;</td></tr>
+    <tr><td>Phone Number</td><td></td><td>Phone Number</td></tr>
+    <tr><td class="line">{{ owner_email }}&nbsp;</td><td></td><td class="line">mcgreenacres@gmail.com</td></tr>
+    <tr><td>Email Address</td><td></td><td>Email Address</td></tr>
+    <tr><td class="line">{{ owner_address_line1 }}&nbsp;</td><td></td><td class="line">2414 Westmoreland Road</td></tr>
+    <tr><td>Address</td><td></td><td>Address</td></tr>
+    <tr><td class="line">{{ owner_address_line2 }}&nbsp;</td><td></td><td class="line">Red Oak, TX 75154</td></tr>
+  </table>
+</body>
+</html>

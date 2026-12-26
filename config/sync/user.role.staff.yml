@@ -44,6 +44,7 @@ dependencies:
     - file_delete
     - filter
     - help
+    - herd_share
     - mcgreen_acres_quick_stock
     - mcgreen_acres_store
     - media
@@ -127,6 +128,7 @@ permissions:
   - 'administer commerce_subscription'
   - 'administer commerce_subscription_type'
   - 'administer farmstand availability'
+  - 'administer herd share paperwork'
   - 'administer media'
   - 'administer menu'
   - 'administer nodes'
