@@ -1,0 +1,85 @@
+<?php
+
+/**
+ * @file
+ * Defines a field type to embed views in an entity reference field.
+ */
+
+use Drupal\Core\Hook\Attribute\ExtensionFileIsConverted;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\views\ViewExecutable;
+use Drupal\viewsreference\Hook\ViewsreferenceHooks;
+
+/**
+ * Implements hook_help().
+ */
+#[ExtensionFileIsConverted]
+#[LegacyHook]
+function viewsreference_help($route_name, RouteMatchInterface $arg) {
+  return \Drupal::service(ViewsreferenceHooks::class)->help($route_name, $arg);
+}
+
+/**
+ * Implements hook_options_list_alter().
+ */
+#[LegacyHook]
+function viewsreference_options_list_alter(array &$options, array $context) {
+  \Drupal::service(ViewsreferenceHooks::class)->optionsListAlter($options, $context);
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK().
+ */
+#[LegacyHook]
+function viewsreference_theme_suggestions_viewsreference__view_title(array $variables) {
+  return \Drupal::service(ViewsreferenceHooks::class)->themeSuggestionsViewTitle($variables);
+}
+
+/**
+ * Implements hook_theme().
+ */
+#[LegacyHook]
+function viewsreference_theme($existing, $type, $theme, $path) {
+  return \Drupal::service(ViewsreferenceHooks::class)->theme($existing, $type, $theme, $path);
+}
+
+/**
+ * Prepares variables for the viewsreference__view_title template.
+ *
+ * Only used on Drupal < 11.3, which lacks 'initial preprocess'.
+ */
+function template_preprocess_viewsreference__view_title(&$variables) {
+  \Drupal::service(ViewsreferenceHooks::class)->preprocessViewTitle($variables);
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ *
+ * Only used on Drupal < 11.1, which lacks hook ordering.
+ */
+#[LegacyHook]
+function viewsreference_module_implements_alter(&$implementations, $hook) {
+  if ($hook === 'views_pre_render' && isset($implementations['viewsreference'])) {
+    // Move viewsreference_views_pre_render() to the end of the list.
+    $viewsreference_hook = $implementations['viewsreference'];
+    unset($implementations['viewsreference']);
+    $implementations['viewsreference'] = $viewsreference_hook;
+  }
+}
+
+/**
+ * Implements hook_views_pre_view().
+ */
+#[LegacyHook]
+function viewsreference_views_pre_view(ViewExecutable $view, $display_id, array &$args) {
+  \Drupal::service(ViewsreferenceHooks::class)->viewsPreView($view, $display_id, $args);
+}
+
+/**
+ * Implements hook_views_pre_render().
+ */
+#[LegacyHook]
+function viewsreference_views_pre_render($view) {
+  return \Drupal::service(ViewsreferenceHooks::class)->viewsPreRender($view);
+}
