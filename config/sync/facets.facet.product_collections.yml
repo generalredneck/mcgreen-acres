@@ -2,8 +2,12 @@ uuid: 8f464f2b-7f63-429c-81f9-63f9d74f5f36
 langcode: en
 status: true
 dependencies:
+  config:
+    - search_api.index.products
+    - views.view.product_catalog
   module:
     - facets_pretty_paths
+    - search_api
 third_party_settings:
   facets_pretty_paths:
     coder: taxonomy_term_coder
@@ -15,7 +19,7 @@ weight: 0
 min_count: 1
 missing: false
 missing_label: others
-url_alias: product_collections
+url_alias: categories
 facet_source_id: 'search_api:views_page__product_catalog__catalog_page'
 field_identifier: product_collections
 query_operator: or
@@ -62,7 +66,8 @@ processor_configs:
     processor_id: translate_entity
     weights:
       build: 5
-    settings: {  }
+    settings:
+      skip_access_check: false
   url_processor_handler:
     processor_id: url_processor_handler
     weights:

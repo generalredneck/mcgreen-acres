@@ -1,0 +1,24 @@
+uuid: 80e44ee0-ae9d-4cd4-9aca-a39dee148880
+langcode: en
+status: true
+dependencies:
+  config:
+    - commerce_product.commerce_product_variation_type.physical
+    - commerce_product.commerce_product_variation_type.subscription
+  module:
+    - commerce_product
+id: default
+label: Default
+weight: 0
+conditions:
+  -
+    plugin: order_item_variation_type
+    configuration:
+      variation_types:
+        - physical
+        - subscription
+condition_operator: AND
+redirect_target: cart
+redirect_custom_url: ''
+button_text: ''
+clear_cart: false

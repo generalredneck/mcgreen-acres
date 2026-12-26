@@ -7,5 +7,5 @@ dependencies:
 id: herd_share_open
 title: 'The Herd Share is Open'
 content:
-  value: '<div class="alert alert-success text-center" role="alert"><p class="h3">Our herd share program is open!</p><p>Give your family unprocessed, nutrient-rich milk straight from the source.</p><p><a class="btn btn-primary" href="/product/23" role="button">Join the Herd Share</a></p></div>'
+  value: '<div class="alert alert-success text-center" role="alert"><p class="h3">Our herd share program has limited openings!</p><p>Give your family unprocessed, nutrient-rich milk straight from the source.</p><p><a class="btn btn-primary" href="/product/23" role="button">Join the Herd Share</a></p></div>'
   format: full_html

@@ -19,3 +19,11 @@ services:
     class: Drupal\mcgreen_acres_store\EventSubscriber\ProductSubscriptionNewsletterSubscriber
     tags:
       - { name: event_subscriber }
+  mcgreen_acres_store.variation_availability:
+    class: Drupal\mcgreen_acres_store\VariationAvailability
+    arguments: ['@commerce_stock.service_manager']
+  mcgreen_acres_store.default_variation_subscriber:
+    class: Drupal\mcgreen_acres_store\EventSubscriber\DefaultVariationSubscriber
+    tags:
+      - { name: event_subscriber }
+    arguments: ['@mcgreen_acres_store.variation_availability']

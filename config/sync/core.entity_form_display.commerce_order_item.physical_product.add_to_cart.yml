@@ -8,6 +8,7 @@ dependencies:
   module:
     - commerce_order
     - commerce_product
+    - mcgreen_acres_store
 _core:
   default_config_hash: h8nMteAZ00IqidBUl84kzk9wK4ztbIq7n6IRKqXQPuA
 id: commerce_order_item.physical_product.add_to_cart
@@ -16,12 +17,12 @@ bundle: physical_product
 mode: add_to_cart
 content:
   purchased_entity:
-    type: commerce_product_variation_title
+    type: mcgreen_variation_cards
     weight: 0
     region: content
     settings:
       label_display: true
-      label_text: 'Please select'
+      label_text: 'You selected'
       hide_single: true
     third_party_settings: {  }
   quantity:

@@ -158,10 +158,11 @@ function mcgreen_acres_custom_update_10004() {
 }
 
 /**
- * Update hook to run realname_update on all users if the function exists.
+ * Update hook to update the realname of all users if Realname is installed.
  */
 function mcgreen_acres_custom_update_10005() {
-  if (function_exists('realname_update')) {
+  if (\Drupal::hasService('realname.repository')) {
+    $repository = \Drupal::service('realname.repository');
     $user_storage = \Drupal::entityTypeManager()->getStorage('user');
     $query = $user_storage->getQuery();
     $query->accessCheck(FALSE);
@@ -169,7 +170,7 @@ function mcgreen_acres_custom_update_10005() {
 
     foreach ($uids as $uid) {
       $user = $user_storage->load($uid);
-      realname_update($user);
+      $repository->update($user);
     }
   }
 
@@ -545,4 +546,18 @@ function mcgreen_acres_custom_update_10012() {
   $storage->delete($subscribers);
 
   return t('Deleted @count spam newsletter subscribers.', ['@count' => count($subscribers)]);
+}
+
+/**
+ * Removes schema records left behind by modules that are not installed.
+ *
+ * Both gin_toolbar and jquery_downgrade left an entry in system.schema, which
+ * made every database update and status report warn about them.
+ */
+function mcgreen_acres_custom_update_10013() {
+  foreach (['gin_toolbar', 'jquery_downgrade'] as $module) {
+    if (!\Drupal::moduleHandler()->moduleExists($module)) {
+      \Drupal::service('update.update_hook_registry')->deleteInstalledVersion($module);
+    }
+  }
 }

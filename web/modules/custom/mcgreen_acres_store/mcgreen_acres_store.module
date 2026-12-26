@@ -18,6 +18,22 @@ use Drupal\mcgreen_acres_store\Plugin\Commerce\Fee\CreditCardProcessingFee;
 use Drupal\views\ViewExecutable;
 
 /**
+ * Implements hook_theme().
+ */
+function mcgreen_acres_store_theme(): array {
+  return [
+    'mcgreen_variation_card' => [
+      'variables' => [
+        'title' => '',
+        'price' => NULL,
+        'rate' => NULL,
+        'stock_level' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
  * Implements hook_commerce_order_create().
  *
  * Defaults "Cover Stripe fees" to off for orders created via the admin

@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * One card of the product variation selector.
+ *
+ * This sits inside the radio button's <label>, so it uses only inline elements.
+ *
+ * Available variables:
+ * - title: The variation title.
+ * - price: The formatted price.
+ * - rate: The formatted price per lb, for variations sold by weight.
+ * - stock_level: The number left, or NULL if not limited by stock.
+ */
+#}
+<span class="variation-card{{ stock_level is same as(0) ? ' variation-card--sold-out' }}">
+  <span class="variation-card__title">{{ title }}</span>
+  {% if price %}
+    <span class="variation-card__price">{{ rate ? 'Up to @price'|t({'@price': price}) : price }}</span>
+  {% endif %}
+  {% if rate %}
+    <span class="variation-card__rate">{{ '@rate/lb'|t({'@rate': rate}) }}</span>
+  {% endif %}
+  {% if stock_level is null %}
+    <span class="variation-card__stock">{{ 'In stock'|t }}</span>
+  {% elseif stock_level == 0 %}
+    <span class="variation-card__stock">{{ 'Out of stock'|t }}</span>
+  {% else %}
+    <span class="variation-card__stock{{ stock_level < 5 ? ' variation-card__stock--low' }}">{{ '@count left'|t({'@count': stock_level}) }}</span>
+  {% endif %}
+</span>

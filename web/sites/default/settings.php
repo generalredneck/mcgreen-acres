@@ -669,6 +669,9 @@ if ($settings['hash_salt']) {
 # $config['system.performance']['fast_404']['paths'] = '/\.(?:txt|png|gif|jpe?g|css|js|ico|swf|flv|cgi|bat|pl|dll|exe|asp)$/i';
 # $config['system.performance']['fast_404']['html'] = '<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL "@path" was not found on this server.</p></body></html>';
 
+/** @var string $app_root */
+/** @var string $site_path */
+
 /**
  * Load services definition file.
  */
@@ -767,19 +770,24 @@ $settings['config_exclude_modules'] = [
   'devel',
 ];
 
- if (file_exists($app_root . '/' . $site_path . '/settings.rate-limit.php')) {
-   include $app_root . '/' . $site_path . '/settings.rate-limit.php';
- }
-
+if (file_exists($app_root . '/' . $site_path . '/settings.rate-limit.php')) {
+  include $app_root . '/' . $site_path . '/settings.rate-limit.php';
+}
 $environment = 'local';
- if (file_exists($app_root . '/' . $site_path . '/live.txt')) {
-   $environment = 'live';
- }
+if (file_exists($app_root . '/' . $site_path . '/live.txt')) {
+  $environment = 'live';
+}
 $settings['config_sync_directory'] = '../config/sync';
 $settings['file_private_path'] = $app_root . '/../private';
 $settings['trusted_host_patterns'] = [
-   '^.*\.mcgreenacres(bees)?\.com$',
-   '^mcgreenacres(bees)?\.com$',
+  '^.*\.mcgreenacres(bees)?\.com$',
+  '^mcgreenacres(bees)?\.com$',
+];
+$settings['webform_attachment_hosts'] = [
+  'mcgreenacres.com',
+  '*.mcgreenacres.com',
+  'mcgreenacresbees.com',
+  '*.mcgreenacresbees.com',
 ];
 
 // Get rid of the thousands of attempted WP hacks from the logs.
@@ -818,7 +826,7 @@ foreach ($deny_list as $pattern) {
     && !empty($_SERVER["REQUEST_URI"])
     && preg_match($pattern, $_SERVER["REQUEST_URI"])
   ) {
-    header($_SERVER["SERVER_PROTOCOL"]." 404 Not Found", true, 404);
+    header($_SERVER["SERVER_PROTOCOL"] . " 404 Not Found", true, 404);
     echo 'Page not found';
     exit();
   }
@@ -828,7 +836,7 @@ foreach ($deny_list as $pattern) {
 if ($environment == 'live') {
   if (php_sapi_name() != "cli") {
     if (!empty($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] != 'mcgreenacres.com') {
-      $newurl = 'https://mcgreenacres.com/'. $_SERVER['REQUEST_URI'];
+      $newurl = 'https://mcgreenacres.com/' . $_SERVER['REQUEST_URI'];
       header('HTTP/1.0 301 Moved Permanently');
       header("Location: $newurl");
       exit;
@@ -836,13 +844,15 @@ if ($environment == 'live') {
   }
 }
 
+// Common Local overrides for all local environments.
 if ($environment == 'local') {
-  $config['symfony_mailer.mailer_transport.smtp']['configuration']['port']="1025";
-  $config['symfony_mailer.mailer_transport.smtp']['configuration']['host']="mail";
-  $config['symfony_mailer.mailer_transport.smtp']['configuration']['user']="";
-  $config['symfony_mailer.mailer_transport.smtp']['configuration']['pass']="";
-  $config['symfony_mailer.mailer_transport.smtp']['configuration']['query']['query_peer']=true;
+  $config['symfony_mailer.mailer_transport.smtp']['configuration']['port'] = "1025";
+  $config['symfony_mailer.mailer_transport.smtp']['configuration']['host'] = "mail";
+  $config['symfony_mailer.mailer_transport.smtp']['configuration']['user'] = "";
+  $config['symfony_mailer.mailer_transport.smtp']['configuration']['pass'] = "";
+  $config['symfony_mailer.mailer_transport.smtp']['configuration']['query']['query_peer'] = true;
   $settings['trusted_host_patterns'][] = '.*';
+  $settings['webform_attachment_hosts'] = ['*'];
   $config['stage_file_proxy.settings']['origin'] = 'https://mcgreenacres.com';  // no trailing slash
 }
 
@@ -877,6 +887,6 @@ $stripe_curl_close_previous_handler = set_error_handler(function ($errno, $errst
  * Keep this code block at the end of this file to take full effect.
  */
 
- if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
-   include $app_root . '/' . $site_path . '/settings.local.php';
- }
+if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
+  include $app_root . '/' . $site_path . '/settings.local.php';
+}

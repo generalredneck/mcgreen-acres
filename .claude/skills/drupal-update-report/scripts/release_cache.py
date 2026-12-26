@@ -11,8 +11,9 @@ Cache layout: <cache>/releases/<project>/<version>.json
 Commands
   plan <outdated.json> [--only a,b] [--max-age-days N] [--partial-age-days N]
       For every project (composer packages grouped by drupal.org project; core
-      is included, with versions taken from the outdated entry), list each stable
-      version between installed and latest and say whether its digest is
+      is included, with versions taken from the outdated entry), list each release
+      newer than installed (stable only, plus pre-releases when the installed
+      version is one) and say whether its digest is
       cached / stale / partial / missing. Prints JSON to stdout, a summary to
       stderr. Only "missing", "stale" and "partial" versions need research.
   get <project> <version>
@@ -43,7 +44,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from dur_common import Packages, cache_base, stable_versions_newer, vkey
+from dur_common import Packages, cache_base, parse_version, versions_newer, vkey
 
 LIST_FIELDS = ("breaking", "update_hooks", "config_changes", "requirements",
                "notable_fixes", "issues", "changed_identifiers", "sources")
@@ -140,9 +141,9 @@ def cmd_plan(argv):
         project, g = item
         e = g["probe"]
         if project == "drupal":  # core: just installed -> latest, minor/patch steps unknown to composer here
-            return project, [v for v in stable_versions_newer("drupal/core", g["installed"])]
+            return project, versions_newer("drupal/core", g["installed"])
         try:
-            return project, stable_versions_newer(e["name"], e["version"])
+            return project, versions_newer(e["name"], e["version"])
         except Exception as exc:  # noqa: BLE001
             return project, f"ERROR {exc}"
 
@@ -192,7 +193,7 @@ def cmd_put(argv):
 
 def cmd_list(argv):
     root = cache_dir()
-    for p in sorted(root.glob(f"{argv[0] if argv else '*'}/*.json"), key=lambda p: (p.parent.name, vkey(p.stem))):
+    for p in sorted(root.glob(f"{argv[0] if argv else '*'}/*.json"), key=lambda p: (p.parent.name, parse_version(p.stem) or tuple(vkey(p.stem)))):
         d = json.load(open(p))
         sec = " SECURITY" if d.get("security", {}).get("is_security_release") else ""
         print(f"{p.parent.name} {p.stem} {d.get('status')} fetched {d.get('fetched')}{sec}")

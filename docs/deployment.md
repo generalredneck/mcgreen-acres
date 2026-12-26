@@ -1,0 +1,10 @@
+# Deployment
+
+- **Production**: Shared hosting at `mcgreenacres.com` — connection details are in `drush/sites/self.site.yml` (not committed)
+- **CI/CD** (`.circleci/config.yml`): pushing to `master` is safe on its own — it only runs `static_tests` + `build`, then a `deploy` job that auto-builds an artifact (strips `.git` dirs/tests) and commits/pushes it to the `deploy-master` branch. Nothing reaches production yet at this point. That job (`.circleci/scripts/deploy`) also tags the source commit on `master` with a date version `YY.M.N` (UTC year and month without a leading zero, `N` counting deploys in that month from 0 — the first deploy of November 2026 is `26.11.0`; reused if the commit is already tagged with an `X.Y.Z` tag) and the artifact commit on `deploy-master` as `X.Y.Z-build`. A push to `deploy-master` (only ever done by that automated `deploy` job, not manually) is what triggers the `approve_deploy_to_live` gate — a **manual approval** required in the CircleCI UI before `deploy_to_live_general` runs and deploys via SSH to prod. So: normal feature work → commit + push to `master` → CI stops after the artifact lands on `deploy-master`; going live additionally requires clicking approve in CircleCI.
+- **PHP version**: production and local both run PHP 8.5 (`composer.json` `config.platform.php` matches). `stripe/stripe-php` v15 (pinned by `commerce_stripe ^15`) calls the 8.5-deprecated `curl_close()` from a destructor at shutdown, after Drupal's DB connection is gone, which fatals with "StatementWrapperIterator ... null given" at the end of Stripe-calling pages. `settings.php` registers a narrow error handler that ignores only that deprecation; remove it once `commerce_stripe` allows a newer `stripe-php`.
+- **Environment detection**: `settings.php` checks `$environment` (`local` vs `live`). Local overrides: Symfony Mailer routes to mailpit, trusted hosts open, stage_file_proxy pulls files from prod.
+
+## Drush Site Aliases
+
+`drush/sites/self.site.yml` defines `@prod` — this file is not committed and contains server connection details.

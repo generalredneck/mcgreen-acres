@@ -101,3 +101,4 @@ cloneable_entities:
   - entity_view_mode
   - entity_form_mode
   - entity_form_display
+  - commerce_cart_redirection_rule
