@@ -1,0 +1,19 @@
+{
+  "name": "drupal/commerce_cart_redirection",
+  "type": "drupal-module",
+  "description": "Redirect to the cart, checkout or a custom URL when matching products are added to the cart",
+  "keywords": ["Drupal"],
+  "license": "GPL-2.0+",
+  "homepage": "https://www.drupal.org/project/commerce_cart_redirection",
+  "support": {
+    "issues": "https://www.drupal.org/project/issues/commerce_cart_redirection",
+    "source": "https://git.drupalcode.org/project/commerce_cart_redirection"
+  },
+  "require": {
+    "php": ">=8.1",
+    "drupal/commerce": "^2.40 || ^3"
+  },
+  "suggest": {
+    "drupal/token": "Adds a token browser to the redirection rule form and provides additional tokens for custom redirect URLs and button text."
+  }
+}

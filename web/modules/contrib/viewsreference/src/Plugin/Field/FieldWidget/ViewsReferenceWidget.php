@@ -1,0 +1,54 @@
+<?php
+
+namespace Drupal\viewsreference\Plugin\Field\FieldWidget;
+
+use Drupal\Core\Field\Attribute\FieldWidget;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\Plugin\Field\FieldWidget\EntityReferenceAutocompleteWidget;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Symfony\Component\Validator\ConstraintViolationInterface;
+
+/**
+ * Plugin implementation of the 'entity_reference_autocomplete' widget.
+ *
+ * @internal
+ */
+#[FieldWidget(
+  id: 'viewsreference_autocomplete',
+  label: new TranslatableMarkup('Views reference autocomplete'),
+  description: new TranslatableMarkup('An autocomplete views reference field.'),
+  field_types: ['viewsreference'],
+)]
+class ViewsReferenceWidget extends EntityReferenceAutocompleteWidget {
+
+  use ViewsReferenceTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state) {
+    $element = parent::formElement($items, $delta, $element, $form, $form_state);
+    $element = $this->fieldElement($items, $delta, $element, $form, $form_state);
+
+    // Add handler for limiting selectable views to a preselected list.
+    $preselect_views = $this->getFieldSetting('preselect_views');
+    if (!empty($preselect_views)) {
+      $element['target_id']['#selection_handler'] = 'viewsreference:view';
+      $preselected_list = array_filter($this->getFieldSetting('preselect_views'), function ($view_name) {
+        return !empty($view_name);
+      });
+      $element['target_id']['#selection_settings']['options'] = ['preselected_list' => $preselected_list];
+    }
+
+    return $element;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function errorElement(array $element, ConstraintViolationInterface $error, array $form, FormStateInterface $form_state) {
+    return $element['display_id'] ?? FALSE;
+  }
+
+}

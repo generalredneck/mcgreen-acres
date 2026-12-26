@@ -1,0 +1,13 @@
+name: 'Real Name'
+type: module
+description: 'Provides token-based name displays for users.'
+configure: realname.admin_settings_form
+core_version_requirement: ^10.5 || ^11 || ^12
+dependencies:
+  - token:token
+php: 8.1
+
+# Information added by Drupal.org packaging script on 2026-12-15
+version: '2.0.2'
+project: 'realname'
+datestamp: 1797367584

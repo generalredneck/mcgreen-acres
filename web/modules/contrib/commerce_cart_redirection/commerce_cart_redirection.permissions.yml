@@ -1,0 +1,4 @@
+configure commerce_cart_redirection:
+  title: 'Configure Commerce Cart Redirection'
+  description: 'Create, edit, reorder and delete cart redirection rules.'
+  restrict access: true
