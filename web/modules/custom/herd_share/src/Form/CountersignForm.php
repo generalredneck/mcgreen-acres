@@ -81,8 +81,22 @@ class CountersignForm extends FormBase {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state) {
+    // Check every document first, so none is countersigned if one fails.
+    foreach ($this->waiting($this->subscription($form_state)) as $document) {
+      if (!$this->herdShare->isUnaltered($document)) {
+        $this->logger('herd_share')->error('Document @id no longer matches what the member signed.', ['@id' => $document->id()]);
+        $form_state->setErrorByName('', $this->t('The stored wording of a document no longer matches what the member signed, so nothing was countersigned. Contact your site administrator.'));
+        return;
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    $subscription = \Drupal::entityTypeManager()->getStorage('commerce_subscription')->load($form_state->get('subscription_id'));
+    $subscription = $this->subscription($form_state);
     $request = $this->getRequest();
     $record = [
       'IP address' => $request->getClientIp(),
@@ -94,6 +108,13 @@ class CountersignForm extends FormBase {
     }
     $this->messenger()->addStatus($this->t('Countersigned.'));
     $form_state->setRedirect('herd_share.overview');
+  }
+
+  /**
+   * Loads the subscription being countersigned.
+   */
+  protected function subscription(FormStateInterface $form_state): SubscriptionInterface {
+    return \Drupal::entityTypeManager()->getStorage('commerce_subscription')->load($form_state->get('subscription_id'));
   }
 
 }

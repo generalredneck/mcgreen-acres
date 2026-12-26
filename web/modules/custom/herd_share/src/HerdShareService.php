@@ -15,6 +15,7 @@ use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
 use Drupal\file\FileInterface;
 use Drupal\file\FileRepositoryInterface;
@@ -223,8 +224,8 @@ class HerdShareService {
       'shares' => $shares,
       'price_per_share_text' => $this->formatPriceText($price),
       'herd_share_fee_text' => $this->formatPriceText($share_price),
-      'purchase_total_words' => $this->amountInWords($shares * (float) $share_price),
-      'purchase_total' => number_format($shares * (float) $share_price, 2),
+      'purchase_total_words' => $shares ? $this->amountInWords($shares * (float) $share_price) : '',
+      'purchase_total' => $shares ? number_format($shares * (float) $share_price, 2) : '',
       'total_shares' => $total,
       'total_shares_words' => $this->numberToWords($total),
       'cow_count' => (int) $this->getSetting('cow_count'),
@@ -246,24 +247,18 @@ class HerdShareService {
   }
 
   /**
+   * A document with nothing filled in about the member, for the public.
+   */
+  public function renderBlank(string $type): string {
+    $owner = array_fill_keys(['name', 'address_line1', 'address_line2', 'email', 'phone'], '');
+    return $this->renderHtml($type, $this->sampleSubscription(0), $owner);
+  }
+
+  /**
    * A document as it looks once both have signed, with made-up details.
    */
   public function renderExample(string $type): string {
-    $products = $this->entityTypeManager->getStorage('commerce_product')
-      ->loadByProperties(['uuid' => self::PRODUCT_UUID]);
-    $product = reset($products);
-    $variation = $product instanceof ProductInterface ? $product->getDefaultVariation() : NULL;
-    if (!$variation) {
-      throw new \RuntimeException('The herd share product has no variation.');
-    }
-    // Never saved: it only carries the price and share count to the template.
-    $subscription = $this->entityTypeManager->getStorage('commerce_subscription')->create([
-      'type' => 'product_variation',
-      'purchased_entity' => $variation,
-      'quantity' => 2,
-      'unit_price' => $variation->getPrice(),
-    ]);
-    assert($subscription instanceof SubscriptionInterface);
+    $subscription = $this->sampleSubscription(2);
     $now = $this->time->getRequestTime();
     $html = $this->renderHtml($type, $subscription, [
       'name' => 'Jane Example',
@@ -278,6 +273,31 @@ class HerdShareService {
       [$banner, '/s/ Farm Example', $this->dateFormatter->format($now, 'custom', 'n/j/Y'), 'Farm Example'],
       $html,
     );
+  }
+
+  /**
+   * A subscription at today's price, to fill a template without a member.
+   *
+   * Never saved: it only carries the price and share count.
+   */
+  protected function sampleSubscription(int $quantity): SubscriptionInterface {
+    $products = $this->entityTypeManager->getStorage('commerce_product')
+      ->loadByProperties(['uuid' => self::PRODUCT_UUID]);
+    $product = reset($products);
+    $variation = $product instanceof ProductInterface ? $product->getDefaultVariation() : NULL;
+    if (!$variation) {
+      throw new \RuntimeException('The herd share product has no variation.');
+    }
+    $subscription = $this->entityTypeManager->getStorage('commerce_subscription')->create([
+      'type' => 'product_variation',
+      'purchased_entity' => $variation,
+      'quantity' => $quantity,
+      'unit_price' => $variation->getPrice(),
+    ]);
+    if (!$subscription instanceof SubscriptionInterface) {
+      throw new \UnexpectedValueException('commerce_subscription storage returned an unexpected class.');
+    }
+    return $subscription;
   }
 
   /**
@@ -317,17 +337,43 @@ class HerdShareService {
 
     foreach (array_keys(self::DOCUMENTS) as $type) {
       $html = str_replace('</body>', $trail, $this->renderHtml($type, $subscription, $owner, $now));
-      $this->entityTypeManager->getStorage('herd_share_document')->create([
+      $document = $this->entityTypeManager->getStorage('herd_share_document')->create([
         'uid' => $uid,
         'subscription' => $subscription->id(),
         'doc_type' => $type,
         'method' => 'online',
         'signed' => $now,
         'html' => $html,
-        'record' => json_encode($record),
         'file' => $this->savePdf($html, $uid, $type),
-      ])->save();
+      ]);
+      if (!$document instanceof HerdShareDocument) {
+        throw new \UnexpectedValueException('herd_share_document storage returned an unexpected class.');
+      }
+      $document->set('record', json_encode($record + ['Fingerprint' => $this->fingerprint($document)]))->save();
     }
+  }
+
+  /**
+   * Whether the stored wording is still what the member signed.
+   */
+  public function isUnaltered(HerdShareDocument $document): bool {
+    $record = json_decode((string) $document->get('record')->value, TRUE);
+    return hash_equals($this->fingerprint($document), (string) ($record['Fingerprint'] ?? ''));
+  }
+
+  /**
+   * A keyed hash of a document's wording and who it belongs to.
+   *
+   * The key is the site's hash salt, which is not in the database, so someone
+   * who can only write to the database cannot make a matching one.
+   */
+  protected function fingerprint(HerdShareDocument $document): string {
+    return hash_hmac('sha256', implode("\n", [
+      $document->get('uid')->target_id,
+      $document->get('subscription')->target_id,
+      $document->get('doc_type')->value,
+      $document->get('html')->value,
+    ]), Settings::getHashSalt());
   }
 
   /**
@@ -345,6 +391,9 @@ class HerdShareService {
       'Account email' => $account->getEmail(),
       'Signed at' => $this->dateFormatter->format($now, 'custom', 'n/j/Y g:i:s a T'),
     ];
+    if (!$this->isUnaltered($document)) {
+      throw new \LogicException('Document ' . $document->id() . ' no longer matches what the member signed.');
+    }
     // Never mark a document countersigned without a place for the signature.
     if (!str_contains($document->get('html')->value, '<!--agister:signature-->')) {
       throw new \LogicException('Document ' . $document->id() . ' has no signature line for McGreen Acres.');

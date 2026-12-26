@@ -22,12 +22,12 @@
   <h2>of an Undivided Interest in a Herd</h2>
 
   <p>McGreen Acres LLC (“Seller”), whose address is 2414 Westmoreland Road, Red Oak, TX 75154, for
-  valuable consideration of the sum of <span class="field">{{ purchase_total_words }}</span> (<span class="field">${{ purchase_total }}</span>), at the cost of {{ herd_share_fee_text }} per share, received upon execution of this instrument by <span class="field">{% if owner_name %}{{ owner_name }}{% else %}<span style="display: inline-block; width: 2.5in;">&nbsp;</span>{% endif %}</span>
+  valuable consideration of the sum of <span class="field">{% if purchase_total_words %}{{ purchase_total_words }}{% else %}<span style="display: inline-block; width: 2.5in;">&nbsp;</span>{% endif %}</span> (<span class="field">${% if purchase_total %}{{ purchase_total }}{% else %}<span style="display: inline-block; width: .8in;">&nbsp;</span>{% endif %}</span>), at the cost of {{ herd_share_fee_text }} per share, received upon execution of this instrument by <span class="field">{% if owner_name %}{{ owner_name }}{% else %}<span style="display: inline-block; width: 2.5in;">&nbsp;</span>{% endif %}</span>
   (“Buyer”), has bargained and sold, and hereby does sell, grant, and convey unto the Buyer the following
   property, goods and chattels:</p>
 
   <p class="indent">An undivided interest in a herd of cows (“Herd”) representing an ownership interest in
-  <span class="field">{{ shares }}</span> shares out of a total number of <span class="field">{{ total_shares_words }}</span> (<span class="field">{{ total_shares }}</span>) shares in the Herd. The
+  <span class="field">{% if shares %}{{ shares }}{% else %}<span style="display: inline-block; width: .8in;">&nbsp;</span>{% endif %}</span> shares out of a total number of <span class="field">{{ total_shares_words }}</span> (<span class="field">{{ total_shares }}</span>) shares in the Herd. The
   Herd is located at 2414 Westmoreland Road, Red Oak, TX 75154. The Herd currently
   consists of {{ cow_count_words }} ({{ cow_count }}) {{ cow_count == 1 ? 'cow' : 'cows' }} and any increases or replacements. Cows may be culled or removed
   from the Herd when such removal or culling is deemed necessary in the sole discretion of
@@ -57,7 +57,7 @@
 
   <p>The receipt and sufficiency of this Agreement is hereby acknowledged.</p>
 
-  <p>IN WITNESS whereof Seller has executed this Bill of Sale this <span class="field">{% if agreement_date %}{{ agreement_date }}{% else %}<span style="display: inline-block; width: 0.5in;">&nbsp;</span>{% endif %}</span> day of <span class="field">{{ agreement_month ?: '                    ' }}</span>, <span class="field">{{ agreement_year ?: '          ' }}</span>.</p>
+  <p>IN WITNESS whereof Seller has executed this Bill of Sale this <span class="field">{% if agreement_date %}{{ agreement_date }}{% else %}<span style="display: inline-block; width: 0.5in;">&nbsp;</span>{% endif %}</span> day of <span class="field">{% if agreement_month %}{{ agreement_month }}{% else %}<span style="display: inline-block; width: 1.3in;">&nbsp;</span>{% endif %}</span>, <span class="field">{% if agreement_year %}{{ agreement_year }}{% else %}<span style="display: inline-block; width: .7in;">&nbsp;</span>{% endif %}</span>.</p>
 
   <table>
     <tr><td class="line">{{ owner_signature }}&nbsp;</td><td class="gap"></td><td class="line">{{ agister_signature }}&nbsp;</td></tr>

@@ -78,6 +78,26 @@ class PaperworkController extends ControllerBase {
   }
 
   /**
+   * The blank document anyone can read, always from the current template.
+   */
+  public function blank(string $type): Response {
+    $html = $this->herdShare->renderBlank($type);
+    // Keyed on the page itself, so a changed template or price is a new PDF.
+    $cid = 'herd_share:blank:' . hash('sha256', $html);
+    $cached = $this->cache('default')->get($cid);
+    $pdf = $cached ? $cached->data : $this->herdShare->toPdf($html);
+    if (!$cached) {
+      $this->cache('default')->set($cid, $pdf);
+    }
+    $name = str_replace('_', '-', $type);
+    return new Response($pdf, 200, [
+      'Content-Type' => 'application/pdf',
+      'Content-Disposition' => "inline; filename=\"mcgreen-acres-herd-share-$name.pdf\"",
+      'Cache-Control' => 'no-cache',
+    ]);
+  }
+
+  /**
    * A filled-out example to look at or show a member.
    */
   public function example(string $type) {

@@ -91,3 +91,14 @@ herd_share.settings:
     _title: 'Herd details'
   requirements:
     _permission: 'administer herd share paperwork'
+
+# Reached through /herd-share/agreement and /herd-share/bill-of-sale.
+herd_share.blank:
+  path: '/herd-share/blank/{type}'
+  defaults:
+    _controller: '\Drupal\herd_share\Controller\PaperworkController::blank'
+    # Otherwise Redirect sends visitors on to this internal address.
+    _disable_route_normalizer: TRUE
+  requirements:
+    _access: 'TRUE'
+    type: agreement|bill_of_sale

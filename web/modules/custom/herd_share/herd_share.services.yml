@@ -2,3 +2,8 @@ services:
   herd_share.agreement_service:
     class: Drupal\herd_share\HerdShareService
     arguments: ['@entity_type.manager', '@renderer', '@state', '@date.formatter', '@datetime.time', '@file.repository', '@file_system']
+  herd_share.public_documents:
+    class: Drupal\herd_share\PathProcessor\PublicDocuments
+    tags:
+      # Before path aliases (100), which may still point these at media.
+      - { name: path_processor_inbound, priority: 150 }
