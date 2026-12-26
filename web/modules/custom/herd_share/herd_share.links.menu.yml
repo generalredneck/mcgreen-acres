@@ -3,3 +3,8 @@ herd_share.overview:
   description: 'Who has signed, scanned copies and herd details.'
   route_name: herd_share.overview
   parent: commerce.admin_commerce
+herd_share.account:
+  title: 'Herd share paperwork'
+  class: Drupal\herd_share\Plugin\Menu\PaperworkMenuLink
+  menu_name: account
+  weight: 3
