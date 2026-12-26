@@ -11,6 +11,7 @@ dependencies:
   - commerce:commerce_order
   - commerce:commerce_product
   - commerce_recurring:commerce_recurring
+  - commerce_stock:commerce_stock
   - simplenews:simplenews
 default_content:
   commerce_fee:

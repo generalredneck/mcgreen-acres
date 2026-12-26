@@ -105,3 +105,11 @@ function mcgreen_acres_store_post_update_generate_missing_product_aliases(): voi
     $product->save();
   }
 }
+
+/**
+ * Reindex products so catalog price sorting uses the new default variation.
+ */
+function mcgreen_acres_store_post_update_reindex_default_variation_price(): void {
+  $index = \Drupal::entityTypeManager()->getStorage('search_api_index')->load('products');
+  $index?->reindex();
+}

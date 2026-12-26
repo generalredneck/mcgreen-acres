@@ -5,7 +5,7 @@
 | Module | Purpose |
 | --- | --- |
 | `mcgreen_acres_custom` | General site customizations |
-| `mcgreen_acres_store` | Store setup; ships default content (products, fees) via `default_content` |
+| `mcgreen_acres_store` | Store setup; ships default content (products, fees) via `default_content`. Provides the "Product variation cards" add-to-cart widget (scrolling radio cards in place of the variation dropdown), and makes a product's default variation the first one in stock, which drives the catalog price, the catalog price sort and the preselected card |
 | `mcgreen_subscription_payment` | Manual payment gateway support for subscriptions; sends payment-due emails at renewal instead of declining |
 | `commerce_receipt_on_payment` | Sends order receipts when marked paid (not just on placement). The paid event fires during the order's pre-save, and serializing a live entity (which queuing the email does) silently discards its unsaved state transition, so the receipt is sent from the order insert/update hooks with a clone of the order. Never serialize or queue a live order from inside a save |
 | `custom_commerce_tip` | Overrides for `commerce_tip` module |
