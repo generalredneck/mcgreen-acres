@@ -1,0 +1,4 @@
+field_permissions:
+  css:
+    theme:
+      css/field_permissions.css: {}

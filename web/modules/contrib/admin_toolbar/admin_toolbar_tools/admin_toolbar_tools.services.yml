@@ -1,0 +1,13 @@
+services:
+  admin_toolbar_tools.helper:
+    class: Drupal\admin_toolbar_tools\AdminToolbarToolsHelper
+    arguments:
+      - '@entity_type.manager'
+      - '@plugin.manager.menu.local_task'
+      - '@current_route_match'
+      - '@config.factory'
+  admin_toolbar_tools.menu_link_rebuild_manager:
+    class: Drupal\admin_toolbar_tools\MenuLinkRebuildManager
+    arguments: ['@plugin.manager.menu.link', '@event_dispatcher']
+    tags:
+      - { name: needs_destruction }

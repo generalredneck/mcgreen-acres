@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * @file
+ * The Easy Breadcrumb module improves the core system breadcrumbs.
+ *
+ * The hook implementations are in the classes under src/Hook. The functions
+ * below only exist for Drupal 10, which does not discover those classes.
+ */
+
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\easy_breadcrumb\Hook\EasyBreadcrumbHelpHooks;
+use Drupal\easy_breadcrumb\Hook\EasyBreadcrumbTaxonomyHooks;
+use Drupal\easy_breadcrumb\Hook\EasyBreadcrumbThemeHooks;
+use Drupal\taxonomy\Entity\Term;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function easy_breadcrumb_help($route_name) {
+  return \Drupal::service(EasyBreadcrumbHelpHooks::class)->help($route_name);
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+#[LegacyHook]
+function easy_breadcrumb_preprocess_block(&$variables) {
+  \Drupal::service(EasyBreadcrumbThemeHooks::class)->preprocessBlock($variables);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update().
+ */
+#[LegacyHook]
+function easy_breadcrumb_taxonomy_term_update(Term $term) {
+  \Drupal::service(EasyBreadcrumbTaxonomyHooks::class)->taxonomyTermUpdate($term);
+}
