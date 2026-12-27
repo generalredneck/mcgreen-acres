@@ -102,3 +102,29 @@ herd_share.blank:
   requirements:
     _access: 'TRUE'
     type: agreement|bill_of_sale
+
+herd_share.document_edit:
+  path: '/admin/commerce/herd-share/document/{herd_share_document}/edit'
+  defaults:
+    _form: '\Drupal\herd_share\Form\UploadForm'
+    _title: 'Edit uploaded scan'
+  requirements:
+    _entity_access: 'herd_share_document.update'
+  options:
+    _admin_route: TRUE
+    parameters:
+      herd_share_document:
+        type: 'entity:herd_share_document'
+
+herd_share.document_delete:
+  path: '/admin/commerce/herd-share/document/{herd_share_document}/delete'
+  defaults:
+    _form: '\Drupal\herd_share\Form\DeleteForm'
+    _title: 'Delete uploaded scan'
+  requirements:
+    _entity_access: 'herd_share_document.delete'
+  options:
+    _admin_route: TRUE
+    parameters:
+      herd_share_document:
+        type: 'entity:herd_share_document'

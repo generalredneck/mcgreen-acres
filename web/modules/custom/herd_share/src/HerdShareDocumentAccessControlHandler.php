@@ -22,7 +22,8 @@ class HerdShareDocumentAccessControlHandler extends EntityAccessControlHandler {
     assert($entity instanceof HerdShareDocument);
     $admin = AccessResult::allowedIfHasPermission($account, 'administer herd share paperwork');
     if ($operation !== 'view') {
-      return $admin;
+      // Online signatures are the legal record; only uploads can be corrected.
+      return $admin->andIf(AccessResult::allowedIf($entity->get('method')->value === 'scan')->addCacheableDependency($entity));
     }
     $own = $account->isAuthenticated() && (int) $entity->get('uid')->target_id === (int) $account->id();
     return $admin->orIf(AccessResult::allowedIf($own)->cachePerUser()->addCacheableDependency($entity));

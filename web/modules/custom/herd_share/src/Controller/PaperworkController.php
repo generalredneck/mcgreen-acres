@@ -53,7 +53,10 @@ class PaperworkController extends ControllerBase {
   public function memberAccess(UserInterface $user, AccountInterface $account) {
     $staff = $account->hasPermission('administer herd share paperwork');
     $own = (int) $account->id() === (int) $user->id();
-    $relevant = ($staff || $own) && ($this->herdShare->getOpenSubscriptions($user) || $this->herdShare->getDocuments((int) $user->id()));
+    // Staff can always open someone else's page, even once it is empty, so
+    // removing a wrong upload does not leave them locked out of it.
+    $relevant = ($staff && !$own)
+      || ($own && ($this->herdShare->getOpenSubscriptions($user) || $this->herdShare->getDocuments((int) $user->id())));
     return AccessResult::allowedIf($relevant)
       ->cachePerUser()
       ->addCacheTags(['commerce_subscription_list', 'herd_share_document_list']);
@@ -155,7 +158,7 @@ class PaperworkController extends ControllerBase {
       }
       $type = $document->get('doc_type')->value;
       $signed = $document->get('signed')->value;
-      $files[] = [
+      $row = [
         Link::fromTextAndUrl(
           HerdShareService::DOCUMENTS[$type] ?? $this->t('Agreement and Bill of Sale'),
           Url::fromUri(\Drupal::service('file_url_generator')->generateAbsoluteString($file->getFileUri())),
@@ -163,6 +166,22 @@ class PaperworkController extends ControllerBase {
         $signed ? $this->dateFormatter->format($signed, 'custom', 'n/j/Y') : '',
         $document->isComplete() ? $this->t('Signed by both') : $this->t('Waiting for McGreen Acres to countersign'),
       ];
+      if ($staff) {
+        $links = [];
+        if ($document->access('update')) {
+          $params = ['herd_share_document' => $document->id()];
+          $links['edit'] = [
+            'title' => $this->t('Edit'),
+            'url' => Url::fromRoute('herd_share.document_edit', $params),
+          ];
+          $links['delete'] = [
+            'title' => $this->t('Delete'),
+            'url' => Url::fromRoute('herd_share.document_delete', $params),
+          ];
+        }
+        $row[] = ['data' => ['#type' => 'operations', '#links' => $links]];
+      }
+      $files[] = $row;
     }
 
     $build = [
@@ -177,7 +196,10 @@ class PaperworkController extends ControllerBase {
       'files' => [
         '#type' => 'table',
         '#caption' => $this->t('Signed documents'),
-        '#header' => [$this->t('Document'), $this->t('Signed'), $this->t('Status')],
+        '#header' => array_merge(
+          [$this->t('Document'), $this->t('Signed'), $this->t('Status')],
+          $staff ? [$this->t('Actions')] : [],
+        ),
         '#rows' => $files,
         '#empty' => $this->t('Nothing on file yet.'),
       ],
